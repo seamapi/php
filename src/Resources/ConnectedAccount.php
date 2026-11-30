@@ -243,10 +243,6 @@ namespace Seam\Resources\ConnectedAccount {
                     => \Seam\Resources\ConnectedAccount\Warnings\SetupRequired::from_json(
                     $json,
                 ),
-                \Seam\Resources\ConnectedAccount\Warnings\WarningCode::DORMAKABA_SITES_UNAPPROVED
-                    => \Seam\Resources\ConnectedAccount\Warnings\DormakabaSitesUnapproved::from_json(
-                    $json,
-                ),
                 default => new self(
                     created_at: $json->created_at ?? null,
                     message: $json->message ?? null,
@@ -898,49 +894,6 @@ namespace Seam\Resources\ConnectedAccount\Warnings {
         }
     }
 
-    /**
-     * Indicates that one or more dormakaba sites associated with the connected account are not approved. Contact support@getseam.com to finish setting up your account.
-     */
-    final class DormakabaSitesUnapproved extends
-        \Seam\Resources\ConnectedAccount\Warnings
-    {
-        public static function from_json(
-            mixed $json,
-        ): DormakabaSitesUnapproved|null {
-            if (!$json) {
-                return null;
-            }
-            return new self(
-                created_at: $json->created_at ?? null,
-                message: $json->message ?? null,
-                warning_code: $json->warning_code ?? null,
-            );
-        }
-
-        public function __construct(
-            /**
-             * Date and time at which Seam created the warning.
-             */
-            string|null $created_at,
-            /**
-             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
-             */
-            string|null $message,
-            /**
-             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
-             *
-             * @var value-of<\Seam\Resources\ConnectedAccount\Warnings\WarningCode>|string|null
-             */
-            string|null $warning_code,
-        ) {
-            parent::__construct(
-                created_at: $created_at,
-                message: $message,
-                warning_code: $warning_code,
-            );
-        }
-    }
-
     enum WarningCode: string
     {
         case SCHEDULED_MAINTENANCE_WINDOW = "scheduled_maintenance_window";
@@ -950,7 +903,6 @@ namespace Seam\Resources\ConnectedAccount\Warnings {
         case BEING_DELETED = "being_deleted";
         case PROVIDER_SERVICE_UNAVAILABLE = "provider_service_unavailable";
         case SETUP_REQUIRED = "setup_required";
-        case DORMAKABA_SITES_UNAPPROVED = "dormakaba_sites_unapproved";
     }
 }
 

@@ -232,7 +232,6 @@ class CustomersClient
      * @param list<array<string, mixed>|\stdClass> $rooms List of hotel or hospitality rooms.
      * @param list<array<string, mixed>|\stdClass> $sites List of general sites or areas.
      * @param list<array<string, mixed>|\stdClass> $spaces List of general spaces or areas.
-     * @param list<array<string, mixed>|\stdClass> $staff_members List of staff members.
      * @param list<array<string, mixed>|\stdClass> $tenants List of tenants.
      * @param list<array<string, mixed>|\stdClass> $units List of multi-family residential units.
      * @param list<array<string, mixed>|\stdClass> $user_identities List of user identities.
@@ -257,7 +256,6 @@ class CustomersClient
         ?array $rooms = null,
         ?array $sites = null,
         ?array $spaces = null,
-        ?array $staff_members = null,
         ?array $tenants = null,
         ?array $units = null,
         ?array $user_identities = null,
@@ -317,9 +315,6 @@ class CustomersClient
         }
         if ($spaces !== null) {
             $request_payload["spaces"] = $spaces;
-        }
-        if ($staff_members !== null) {
-            $request_payload["staff_members"] = $staff_members;
         }
         if ($tenants !== null) {
             $request_payload["tenants"] = $tenants;

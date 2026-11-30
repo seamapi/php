@@ -2355,6 +2355,8 @@ namespace Seam\Resources\ActionAttempt\ScanCredential\Success {
                     ),
                     $json->warnings ?? [],
                 ),
+                access_grant_ids: $json->access_grant_ids ?? null,
+                access_method_ids: $json->access_method_ids ?? null,
             );
         }
 
@@ -2373,6 +2375,18 @@ namespace Seam\Resources\ActionAttempt\ScanCredential\Success {
              * @var list<\Seam\Resources\ActionAttempt\ScanCredential\Success\Result\Warnings>
              */
             public array $warnings,
+            /**
+             * IDs of the [Access Grants](https://www.seam.co/docs/use-cases/granting-access/creating-an-access-grant) whose access methods use the credential on the scanned card. Use these to find the reservation or person the card belongs to. Empty when the card does not match a credential on Seam or the credential is not part of an Access Grant. A single card can belong to more than one Access Grant.
+             *
+             * @var list<string>|null
+             */
+            public array|null $access_grant_ids = null,
+            /**
+             * IDs of the access methods that use the credential on the scanned card. Empty when the card does not match a credential on Seam or the credential is not used by an access method.
+             *
+             * @var list<string>|null
+             */
+            public array|null $access_method_ids = null,
         ) {}
     }
 }
@@ -2540,7 +2554,7 @@ namespace Seam\Resources\ActionAttempt\ScanCredential\Success\Result {
              * @var list<\Seam\Resources\ActionAttempt\ScanCredential\Success\Result\AcsCredentialOnSeam\Errors>
              */
             public array $errors,
-            public bool|null $is_managed,
+            public true|null $is_managed,
             /**
              * Warnings associated with the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials).
              *
@@ -3352,7 +3366,7 @@ namespace Seam\Resources\ActionAttempt\EncodeCredential\Success {
              * @var list<\Seam\Resources\ActionAttempt\EncodeCredential\Success\Result\Errors>
              */
             public array $errors,
-            public bool|null $is_managed,
+            public true|null $is_managed,
             /**
              * Warnings associated with the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials).
              *
@@ -4679,7 +4693,7 @@ namespace Seam\Resources\ActionAttempt\AssignCredential\Success {
              */
             public string|null $display_name,
             /**
-             * Human-readable sentence describing where the access method sits in its relationship with the device or access system, for example `Awaiting encoding`. For display only. The wording is not stable and is not an enumeration — it may change at any time, so never compare against or branch on it. To make decisions, read `is_issued`, `errors`, and `pending_mutations`.
+             * Human-readable sentence describing where the access method sits in its relationship with the device or access system, for example `Ready for encoding`. For display only. The wording is not stable and is not an enumeration — it may change at any time, so never compare against or branch on it. To make decisions, read `is_issued`, `errors`, and `pending_mutations`.
              */
             public string|null $display_status,
             /**
