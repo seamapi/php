@@ -64,7 +64,7 @@ final class LiteralBooleanTypesTest extends TestCase
         }
 
         $this->assertSame(
-            "?bool",
+            "?true",
             (string) (new ReflectionProperty(
                 ActionAttempt\ScanCredential\Success\Result\AcsCredentialOnSeam::class,
                 "is_managed",
