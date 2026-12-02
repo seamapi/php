@@ -206,6 +206,7 @@ namespace Seam\Resources\DeviceProvider {
         case ASSA_ABLOY_CREDENTIAL_SERVICE = "assa_abloy_credential_service";
         case TEDEE = "tedee";
         case HONEYWELL_RESIDEO = "honeywell_resideo";
+        case HONEYWELL_TCC = "honeywell_tcc";
         case FIRST_ALERT = "first_alert";
         case LATCH = "latch";
         case AKILES = "akiles";

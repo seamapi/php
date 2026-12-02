@@ -670,6 +670,7 @@ namespace Seam\Resources\UnmanagedDevice {
         case SENSI_THERMOSTAT = "sensi_thermostat";
         case SENSIBO_THERMOSTAT = "sensibo_thermostat";
         case CIELO_THERMOSTAT = "cielo_thermostat";
+        case HONEYWELL_TCC_THERMOSTAT = "honeywell_tcc_thermostat";
         case SMARTTHINGS_THERMOSTAT = "smartthings_thermostat";
         case IOS_PHONE = "ios_phone";
         case ANDROID_PHONE = "android_phone";
