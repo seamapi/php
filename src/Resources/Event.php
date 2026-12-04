@@ -9495,6 +9495,7 @@ namespace Seam\Resources\Event {
                 event_type: $json->event_type ?? null,
                 occurred_at: $json->occurred_at ?? null,
                 workspace_id: $json->workspace_id ?? null,
+                action_attempt_id: $json->action_attempt_id ?? null,
                 connected_account_custom_metadata: $json->connected_account_custom_metadata ??
                     null,
                 customer_key: $json->customer_key ?? null,
@@ -9535,6 +9536,10 @@ namespace Seam\Resources\Event {
              * ID of the workspace associated with the event.
              */
             string|null $workspace_id,
+            /**
+             * ID of the Seam action attempt that failed because the lock jammed. Present only when the jam was reported in response to a `LOCK_DOOR` or `UNLOCK_DOOR` action attempt.
+             */
+            public string|null $action_attempt_id = null,
             /**
              * Custom metadata of the connected account, present when connected_account_id is provided.
              *
