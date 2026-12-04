@@ -765,6 +765,16 @@ tags this repository pushes, so no registry token is needed.
 
 [Packagist]: https://packagist.org/packages/seamapi/seam
 
+### Refreshing the Actions lockfile
+
+Use `$/` rather than `./` for local setup actions so the [Actions lockfile](https://gh.io/actions-lockfile)
+covers their external dependencies.
+
+After changing a workflow or setup composite, use the `actions-lock` extension
+with an authenticated GitHub CLI. Run `gh actions-lock --no-narrow` to regenerate
+`.github/workflows/actions.lock` without rewriting existing action refs, then
+run `gh actions-lock --verify` and commit the updated lockfile with your changes.
+
 ### Secrets for Optional GitHub Actions
 
 The version, format, generate, and semantic-release GitHub actions

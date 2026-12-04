@@ -9,7 +9,9 @@ src/Seam.php linguist-generated
 /.editorconfig export-ignore
 /.env.example export-ignore
 /.gitattributes export-ignore
-/.github export-ignore
+# Same-repository $/ actions are loaded from the GitHub source archive.
+/.github/* export-ignore
+/.github/actions -export-ignore
 /.gitignore export-ignore
 /.npmrc export-ignore
 /.prettierignore export-ignore
