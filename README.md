@@ -767,9 +767,13 @@ tags this repository pushes, so no registry token is needed.
 
 ### Refreshing the Actions lockfile
 
-After changing a workflow or setup composite, run `gh actions-lock --no-narrow`
-to regenerate `.github/workflows/actions.lock` without rewriting existing action
-refs, then check it with `gh actions-lock --verify`.
+Use `$/` rather than `./` for local setup actions so the [Actions lockfile](https://gh.io/actions-lockfile)
+covers their external dependencies.
+
+After changing a workflow or setup composite, use the `actions-lock` extension
+with an authenticated GitHub CLI. Run `gh actions-lock --no-narrow` to regenerate
+`.github/workflows/actions.lock` without rewriting existing action refs, then
+run `gh actions-lock --verify` and commit the updated lockfile with your changes.
 
 ### Secrets for Optional GitHub Actions
 
