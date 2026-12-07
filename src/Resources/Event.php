@@ -164,6 +164,10 @@ namespace Seam\Resources {
                     => \Seam\Resources\Event\AccessMethodFailedToIssue::from_json(
                     $json,
                 ),
+                \Seam\Resources\Event\EventType::ACCESS_METHOD_FAILED_TO_DELETE
+                    => \Seam\Resources\Event\AccessMethodFailedToDelete::from_json(
+                    $json,
+                ),
                 \Seam\Resources\Event\EventType::ACS_SYSTEM_CONNECTED
                     => \Seam\Resources\Event\AcsSystemConnected::from_json(
                     $json,
@@ -3533,6 +3537,7 @@ namespace Seam\Resources\Event {
                 access_grant_keys: $json->access_grant_keys ?? null,
                 code: $json->code ?? null,
                 is_backup_code: $json->is_backup_code ?? null,
+                mode: $json->mode ?? null,
             );
         }
 
@@ -3585,6 +3590,12 @@ namespace Seam\Resources\Event {
              * Indicates whether the code is a backup code (only present when mode is 'code' and a backup code was used).
              */
             public bool|null $is_backup_code = null,
+            /**
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             *
+             * @var value-of<\Seam\Resources\Event\AccessMethodIssued\Mode>|string|null
+             */
+            public string|null $mode = null,
         ) {
             parent::__construct(
                 created_at: $created_at,
@@ -3617,6 +3628,7 @@ namespace Seam\Resources\Event {
                 occurred_at: $json->occurred_at ?? null,
                 workspace_id: $json->workspace_id ?? null,
                 access_grant_keys: $json->access_grant_keys ?? null,
+                mode: $json->mode ?? null,
             );
         }
 
@@ -3661,6 +3673,12 @@ namespace Seam\Resources\Event {
              * @var list<string>|null
              */
             public array|null $access_grant_keys = null,
+            /**
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             *
+             * @var value-of<\Seam\Resources\Event\AccessMethodRevoked\Mode>|string|null
+             */
+            public string|null $mode = null,
         ) {
             parent::__construct(
                 created_at: $created_at,
@@ -3694,6 +3712,7 @@ namespace Seam\Resources\Event {
                 occurred_at: $json->occurred_at ?? null,
                 workspace_id: $json->workspace_id ?? null,
                 access_grant_keys: $json->access_grant_keys ?? null,
+                mode: $json->mode ?? null,
             );
         }
 
@@ -3738,6 +3757,12 @@ namespace Seam\Resources\Event {
              * @var list<string>|null
              */
             public array|null $access_grant_keys = null,
+            /**
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             *
+             * @var value-of<\Seam\Resources\Event\AccessMethodCardEncodingRequired\Mode>|string|null
+             */
+            public string|null $mode = null,
         ) {
             parent::__construct(
                 created_at: $created_at,
@@ -3772,6 +3797,7 @@ namespace Seam\Resources\Event {
                 access_grant_keys: $json->access_grant_keys ?? null,
                 failed_to_delete_access_code_ids: $json->failed_to_delete_access_code_ids ??
                     null,
+                mode: $json->mode ?? null,
             );
         }
 
@@ -3822,6 +3848,12 @@ namespace Seam\Resources\Event {
              * @var list<string>|null
              */
             public array|null $failed_to_delete_access_code_ids = null,
+            /**
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             *
+             * @var value-of<\Seam\Resources\Event\AccessMethodDeleted\Mode>|string|null
+             */
+            public string|null $mode = null,
         ) {
             parent::__construct(
                 created_at: $created_at,
@@ -3856,6 +3888,7 @@ namespace Seam\Resources\Event {
                 access_grant_keys: $json->access_grant_keys ?? null,
                 code: $json->code ?? null,
                 is_backup_code: $json->is_backup_code ?? null,
+                mode: $json->mode ?? null,
             );
         }
 
@@ -3908,6 +3941,12 @@ namespace Seam\Resources\Event {
              * Indicates whether the code is a backup code (only present when mode is 'code' and a backup code was used).
              */
             public bool|null $is_backup_code = null,
+            /**
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             *
+             * @var value-of<\Seam\Resources\Event\AccessMethodReissued\Mode>|string|null
+             */
+            public string|null $mode = null,
         ) {
             parent::__construct(
                 created_at: $created_at,
@@ -3940,6 +3979,7 @@ namespace Seam\Resources\Event {
                 occurred_at: $json->occurred_at ?? null,
                 workspace_id: $json->workspace_id ?? null,
                 access_grant_keys: $json->access_grant_keys ?? null,
+                mode: $json->mode ?? null,
             );
         }
 
@@ -3984,6 +4024,12 @@ namespace Seam\Resources\Event {
              * @var list<string>|null
              */
             public array|null $access_grant_keys = null,
+            /**
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             *
+             * @var value-of<\Seam\Resources\Event\AccessMethodCreated\Mode>|string|null
+             */
+            public string|null $mode = null,
         ) {
             parent::__construct(
                 created_at: $created_at,
@@ -4017,6 +4063,7 @@ namespace Seam\Resources\Event {
                 occurred_at: $json->occurred_at ?? null,
                 workspace_id: $json->workspace_id ?? null,
                 access_grant_keys: $json->access_grant_keys ?? null,
+                mode: $json->mode ?? null,
             );
         }
 
@@ -4061,6 +4108,12 @@ namespace Seam\Resources\Event {
              * @var list<string>|null
              */
             public array|null $access_grant_keys = null,
+            /**
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             *
+             * @var value-of<\Seam\Resources\Event\AccessMethodDelayInIssuing\Mode>|string|null
+             */
+            public string|null $mode = null,
         ) {
             parent::__construct(
                 created_at: $created_at,
@@ -4094,6 +4147,7 @@ namespace Seam\Resources\Event {
                 occurred_at: $json->occurred_at ?? null,
                 workspace_id: $json->workspace_id ?? null,
                 access_grant_keys: $json->access_grant_keys ?? null,
+                mode: $json->mode ?? null,
             );
         }
 
@@ -4138,6 +4192,96 @@ namespace Seam\Resources\Event {
              * @var list<string>|null
              */
             public array|null $access_grant_keys = null,
+            /**
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             *
+             * @var value-of<\Seam\Resources\Event\AccessMethodFailedToIssue\Mode>|string|null
+             */
+            public string|null $mode = null,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                event_description: $event_description,
+                event_id: $event_id,
+                event_type: $event_type,
+                occurred_at: $occurred_at,
+                workspace_id: $workspace_id,
+            );
+        }
+    }
+
+    /**
+     * Seam has not removed this access method from every device and access system in time after its access grant ended or the access method was deleted, so the recipient may still have access. This usually points to an offline or disconnected device. Seam keeps trying to remove it, and the accompanying `failed_to_delete` error clears automatically once the access method is removed.
+     */
+    final class AccessMethodFailedToDelete extends \Seam\Resources\Event
+    {
+        public static function from_json(
+            mixed $json,
+        ): AccessMethodFailedToDelete|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                access_grant_ids: $json->access_grant_ids ?? null,
+                access_method_id: $json->access_method_id ?? null,
+                created_at: $json->created_at ?? null,
+                event_description: $json->event_description ?? null,
+                event_id: $json->event_id ?? null,
+                event_type: $json->event_type ?? null,
+                occurred_at: $json->occurred_at ?? null,
+                workspace_id: $json->workspace_id ?? null,
+                access_grant_keys: $json->access_grant_keys ?? null,
+                mode: $json->mode ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * IDs of the access grants associated with this access method.
+             *
+             * @var list<string>|null
+             */
+            public array|null $access_grant_ids,
+            /**
+             * ID of the affected access method.
+             */
+            public string|null $access_method_id,
+            /**
+             * Date and time at which the event was created.
+             */
+            string|null $created_at,
+            /**
+             * Human-readable description of the event. Persisted when the event is created (so the creating code, including a provider, can supply a tailored description) and otherwise derived from the event.
+             */
+            string|null $event_description,
+            /**
+             * ID of the event.
+             */
+            string|null $event_id,
+            /**
+             * @var value-of<\Seam\Resources\Event\EventType>|string|null
+             */
+            string|null $event_type,
+            /**
+             * Date and time at which the event occurred.
+             */
+            string|null $occurred_at,
+            /**
+             * ID of the workspace associated with the event.
+             */
+            string|null $workspace_id,
+            /**
+             * Keys of the access grants associated with this access method (if present).
+             *
+             * @var list<string>|null
+             */
+            public array|null $access_grant_keys = null,
+            /**
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             *
+             * @var value-of<\Seam\Resources\Event\AccessMethodFailedToDelete\Mode>|string|null
+             */
+            public string|null $mode = null,
         ) {
             parent::__construct(
                 created_at: $created_at,
@@ -9150,6 +9294,7 @@ namespace Seam\Resources\Event {
                 access_code_id: $json->access_code_id ?? null,
                 access_code_is_managed: $json->access_code_is_managed ?? null,
                 action_attempt_id: $json->action_attempt_id ?? null,
+                actuation_labels: $json->actuation_labels ?? null,
                 code: $json->code ?? null,
                 connected_account_custom_metadata: $json->connected_account_custom_metadata ??
                     null,
@@ -9212,6 +9357,12 @@ namespace Seam\Resources\Event {
              */
             public string|null $action_attempt_id = null,
             /**
+             * Labels describing how the lock was locked, based on what the provider reports. They can name the physical control used for a `manual` lock (`thumbturn`, `inside_button`, `keypad_lock_button`, `mechanical_key`, `interior_handle`, `exterior_handle`, `request_to_exit`) and the side of the door it came from (`inside` or `outside`). For example, an access code is labeled `outside`. Omitted when there are no labels, including for `remote` and `automatic` locks.
+             *
+             * @var list<string>|null
+             */
+            public array|null $actuation_labels = null,
+            /**
              * Code (PIN) that was used to lock the device, if known. Taken from the matched managed or unmanaged access code, or from the code reported by the provider when no access code matched.
              */
             public string|null $code = null,
@@ -9273,6 +9424,7 @@ namespace Seam\Resources\Event {
                 access_code_id: $json->access_code_id ?? null,
                 access_code_is_managed: $json->access_code_is_managed ?? null,
                 action_attempt_id: $json->action_attempt_id ?? null,
+                actuation_labels: $json->actuation_labels ?? null,
                 code: $json->code ?? null,
                 connected_account_custom_metadata: $json->connected_account_custom_metadata ??
                     null,
@@ -9331,6 +9483,12 @@ namespace Seam\Resources\Event {
              * ID of the Seam action attempt that triggered this unlock. Present only when the unlock was initiated through Seam (via an `UNLOCK_DOOR` action attempt).
              */
             public string|null $action_attempt_id = null,
+            /**
+             * Labels describing how the lock was unlocked, based on what the provider reports. They can name the physical control used for a `manual` unlock (`thumbturn`, `inside_button`, `keypad_lock_button`, `mechanical_key`, `interior_handle`, `exterior_handle`, `request_to_exit`) and the side of the door it came from (`inside` or `outside`). For example, an access code is labeled `outside`. Omitted when there are no labels, including for `remote` and `automatic` unlocks.
+             *
+             * @var list<string>|null
+             */
+            public array|null $actuation_labels = null,
             /**
              * Code (PIN) that was used to unlock the affected device, if known. Taken from the matched managed or unmanaged access code, or from the code reported by the provider when no access code matched.
              */
@@ -11252,6 +11410,7 @@ namespace Seam\Resources\Event {
         case ACCESS_METHOD_CREATED = "access_method.created";
         case ACCESS_METHOD_DELAY_IN_ISSUING = "access_method.delay_in_issuing";
         case ACCESS_METHOD_FAILED_TO_ISSUE = "access_method.failed_to_issue";
+        case ACCESS_METHOD_FAILED_TO_DELETE = "access_method.failed_to_delete";
         case ACS_SYSTEM_CONNECTED = "acs_system.connected";
         case ACS_SYSTEM_ADDED = "acs_system.added";
         case ACS_SYSTEM_DISCONNECTED = "acs_system.disconnected";
@@ -12774,6 +12933,96 @@ namespace Seam\Resources\Event\AccessCodeUnmanagedFailedToConvertToManaged {
              */
             public string|null $warning_code,
         ) {}
+    }
+}
+
+namespace Seam\Resources\Event\AccessMethodIssued {
+    enum Mode: string
+    {
+        case CODE = "code";
+        case CARD = "card";
+        case MOBILE_KEY = "mobile_key";
+        case CLOUD_KEY = "cloud_key";
+    }
+}
+
+namespace Seam\Resources\Event\AccessMethodRevoked {
+    enum Mode: string
+    {
+        case CODE = "code";
+        case CARD = "card";
+        case MOBILE_KEY = "mobile_key";
+        case CLOUD_KEY = "cloud_key";
+    }
+}
+
+namespace Seam\Resources\Event\AccessMethodCardEncodingRequired {
+    enum Mode: string
+    {
+        case CODE = "code";
+        case CARD = "card";
+        case MOBILE_KEY = "mobile_key";
+        case CLOUD_KEY = "cloud_key";
+    }
+}
+
+namespace Seam\Resources\Event\AccessMethodDeleted {
+    enum Mode: string
+    {
+        case CODE = "code";
+        case CARD = "card";
+        case MOBILE_KEY = "mobile_key";
+        case CLOUD_KEY = "cloud_key";
+    }
+}
+
+namespace Seam\Resources\Event\AccessMethodReissued {
+    enum Mode: string
+    {
+        case CODE = "code";
+        case CARD = "card";
+        case MOBILE_KEY = "mobile_key";
+        case CLOUD_KEY = "cloud_key";
+    }
+}
+
+namespace Seam\Resources\Event\AccessMethodCreated {
+    enum Mode: string
+    {
+        case CODE = "code";
+        case CARD = "card";
+        case MOBILE_KEY = "mobile_key";
+        case CLOUD_KEY = "cloud_key";
+    }
+}
+
+namespace Seam\Resources\Event\AccessMethodDelayInIssuing {
+    enum Mode: string
+    {
+        case CODE = "code";
+        case CARD = "card";
+        case MOBILE_KEY = "mobile_key";
+        case CLOUD_KEY = "cloud_key";
+    }
+}
+
+namespace Seam\Resources\Event\AccessMethodFailedToIssue {
+    enum Mode: string
+    {
+        case CODE = "code";
+        case CARD = "card";
+        case MOBILE_KEY = "mobile_key";
+        case CLOUD_KEY = "cloud_key";
+    }
+}
+
+namespace Seam\Resources\Event\AccessMethodFailedToDelete {
+    enum Mode: string
+    {
+        case CODE = "code";
+        case CARD = "card";
+        case MOBILE_KEY = "mobile_key";
+        case CLOUD_KEY = "cloud_key";
     }
 }
 

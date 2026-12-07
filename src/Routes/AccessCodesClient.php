@@ -32,12 +32,13 @@ class AccessCodesClient
      * Creates a new [access code](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes). For granting access, we recommend [Access Grants](https://www.seam.co/docs/use-cases/granting-access) instead: they work across both standalone smart locks and access control systems and manage the underlying codes for you. Use this low-level endpoint only when you need direct control over a code on a single device, such as setting a custom PIN value.
      *
      * @param string $device_id ID of the device for which you want to create the new access code.
-     * @param bool $allow_external_modification Indicates whether [external modification](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes#external-modification) of the code is allowed. Default: `false`.
+     * @param bool $allow_external_modification
+     * @param bool $allow_external_modifications Indicates whether [external modifications](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/external-modifications) of the code are allowed. Default: `false`.
      * @param bool $attempt_for_offline_device
      * @param string $code Code to be used for access.
      * @param string $common_code_key Key to identify access codes that should have the same code. Any two access codes with the same `common_code_key` are guaranteed to have the same `code`. See also [Creating and Updating Multiple Linked Access Codes](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/creating-and-updating-multiple-linked-access-codes).
      * @param string $ends_at Date and time at which the validity of the new access code ends, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Must be a time in the future and after `starts_at`.
-     * @param bool $is_external_modification_allowed Indicates whether [external modification](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes#external-modification) of the code is allowed. Default: `false`.
+     * @param bool $is_external_modification_allowed
      * @param bool $is_offline_access_code Indicates whether the access code is an [offline access code](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/offline-access-codes).
      * @param bool $is_one_time_use Indicates whether the [offline access code](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/offline-access-codes) is a single-use access code.
      * @param string $max_time_rounding Maximum rounding adjustment. To create a daily-bound [offline access code](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/offline-access-codes) for devices that support this feature, set this parameter to `1d`.
@@ -57,6 +58,7 @@ To help your users identify codes set by Seam, Seam provides the name exactly as
     public function create(
         string $device_id,
         ?bool $allow_external_modification = null,
+        ?bool $allow_external_modifications = null,
         ?bool $attempt_for_offline_device = null,
         ?string $code = null,
         ?string $common_code_key = null,
@@ -78,6 +80,11 @@ To help your users identify codes set by Seam, Seam provides the name exactly as
             $request_payload[
                 "allow_external_modification"
             ] = $allow_external_modification;
+        }
+        if ($allow_external_modifications !== null) {
+            $request_payload[
+                "allow_external_modifications"
+            ] = $allow_external_modifications;
         }
         if ($attempt_for_offline_device !== null) {
             $request_payload[
@@ -154,12 +161,13 @@ To help your users identify codes set by Seam, Seam provides the name exactly as
      * For granting a person access to a space, [Access Grants](https://www.seam.co/docs/use-cases/granting-access) are the default and recommended approach and work across both standalone smart locks and access systems. Use the lower-level Access Codes API directly only when you specifically need to manage individual PIN codes.
      *
      * @param list<string> $device_ids IDs of the devices for which you want to create the new access codes.
-     * @param bool $allow_external_modification Indicates whether [external modification](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes#external-modification) of the code is allowed. Default: `false`.
+     * @param bool $allow_external_modification
+     * @param bool $allow_external_modifications Indicates whether [external modifications](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/external-modifications) of the code are allowed. Default: `false`.
      * @param bool $attempt_for_offline_device
      * @param string $behavior_when_code_cannot_be_shared Desired behavior if any device cannot share a code. If `throw` (default), no access codes will be created if any device cannot share a code. If `create_random_code`, a random code will be created on devices that cannot share a code.
      * @param string $code Code to be used for access.
      * @param string $ends_at Date and time at which the validity of the new access code ends, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Must be a time in the future and after `starts_at`.
-     * @param bool $is_external_modification_allowed Indicates whether [external modification](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes#external-modification) of the code is allowed. Default: `false`.
+     * @param bool $is_external_modification_allowed
      * @param string $name Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes.
 
 Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. This is because lock providers may have constraints on names, such as length, uniqueness, or characters that can be used. In addition, some lock providers may break down names into components such as `first_name` and `last_name`.
@@ -176,6 +184,7 @@ To help your users identify codes set by Seam, Seam provides the name exactly as
     public function create_multiple(
         array $device_ids,
         ?bool $allow_external_modification = null,
+        ?bool $allow_external_modifications = null,
         ?bool $attempt_for_offline_device = null,
         ?string $behavior_when_code_cannot_be_shared = null,
         ?string $code = null,
@@ -194,6 +203,11 @@ To help your users identify codes set by Seam, Seam provides the name exactly as
             $request_payload[
                 "allow_external_modification"
             ] = $allow_external_modification;
+        }
+        if ($allow_external_modifications !== null) {
+            $request_payload[
+                "allow_external_modifications"
+            ] = $allow_external_modifications;
         }
         if ($attempt_for_offline_device !== null) {
             $request_payload[
@@ -503,12 +517,13 @@ To help your users identify codes set by Seam, Seam provides the name exactly as
      * See also [Modifying Access Codes](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/modifying-access-codes).
      *
      * @param string $access_code_id ID of the access code that you want to update.
-     * @param bool $allow_external_modification Indicates whether [external modification](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes#external-modification) of the code is allowed. Default: `false`.
+     * @param bool $allow_external_modification
+     * @param bool $allow_external_modifications Indicates whether [external modifications](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/external-modifications) of the code are allowed. Default: `false`.
      * @param bool $attempt_for_offline_device
      * @param string $code Code to be used for access.
      * @param string $device_id ID of the device containing the access code that you want to update.
      * @param string $ends_at Date and time at which the validity of the new access code ends, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Must be a time in the future and after `starts_at`.
-     * @param bool $is_external_modification_allowed Indicates whether [external modification](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes#external-modification) of the code is allowed. Default: `false`.
+     * @param bool $is_external_modification_allowed
      * @param bool $is_managed Indicates whether the access code is managed through Seam. Note that to convert an unmanaged access code into a managed access code, use `/access_codes/unmanaged/convert_to_managed`.
      * @param string $name Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes.
 
@@ -524,6 +539,7 @@ To help your users identify codes set by Seam, Seam provides the name exactly as
     public function update(
         string $access_code_id,
         ?bool $allow_external_modification = null,
+        ?bool $allow_external_modifications = null,
         ?bool $attempt_for_offline_device = null,
         ?string $code = null,
         ?string $device_id = null,
@@ -541,6 +557,11 @@ To help your users identify codes set by Seam, Seam provides the name exactly as
             $request_payload[
                 "allow_external_modification"
             ] = $allow_external_modification;
+        }
+        if ($allow_external_modifications !== null) {
+            $request_payload[
+                "allow_external_modifications"
+            ] = $allow_external_modifications;
         }
         if ($attempt_for_offline_device !== null) {
             $request_payload[

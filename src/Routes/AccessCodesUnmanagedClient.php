@@ -33,14 +33,16 @@ class AccessCodesUnmanagedClient
      * Note that not all device providers support converting an unmanaged access code to a managed access code.
      *
      * @param string $access_code_id ID of the unmanaged access code that you want to convert to a managed access code.
-     * @param bool $allow_external_modification Indicates whether [external modification](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes#external-modification) of the access code is allowed.
+     * @param bool $allow_external_modification
+     * @param bool $allow_external_modifications Indicates whether [external modifications](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/external-modifications) of the access code are allowed.
      * @param bool $force Indicates whether to force the access code conversion. To switch management of an access code from one Seam workspace to another, set `force` to `true`.
-     * @param bool $is_external_modification_allowed Indicates whether [external modification](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes#external-modification) of the access code is allowed.
+     * @param bool $is_external_modification_allowed
      * @return void OK
      */
     public function convert_to_managed(
         string $access_code_id,
         ?bool $allow_external_modification = null,
+        ?bool $allow_external_modifications = null,
         ?bool $force = null,
         ?bool $is_external_modification_allowed = null,
     ): void {
@@ -51,6 +53,11 @@ class AccessCodesUnmanagedClient
             $request_payload[
                 "allow_external_modification"
             ] = $allow_external_modification;
+        }
+        if ($allow_external_modifications !== null) {
+            $request_payload[
+                "allow_external_modifications"
+            ] = $allow_external_modifications;
         }
         if ($force !== null) {
             $request_payload["force"] = $force;
@@ -188,15 +195,17 @@ class AccessCodesUnmanagedClient
      *
      * @param string $access_code_id ID of the unmanaged access code that you want to update.
      * @param bool $is_managed
-     * @param bool $allow_external_modification Indicates whether [external modification](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes#external-modification) of the code is allowed.
+     * @param bool $allow_external_modification
+     * @param bool $allow_external_modifications Indicates whether [external modifications](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/external-modifications) of the code are allowed.
      * @param bool $force Indicates whether to force the unmanaged access code update.
-     * @param bool $is_external_modification_allowed Indicates whether [external modification](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes#external-modification) of the code is allowed.
+     * @param bool $is_external_modification_allowed
      * @return void OK
      */
     public function update(
         string $access_code_id,
         bool $is_managed,
         ?bool $allow_external_modification = null,
+        ?bool $allow_external_modifications = null,
         ?bool $force = null,
         ?bool $is_external_modification_allowed = null,
     ): void {
@@ -208,6 +217,11 @@ class AccessCodesUnmanagedClient
             $request_payload[
                 "allow_external_modification"
             ] = $allow_external_modification;
+        }
+        if ($allow_external_modifications !== null) {
+            $request_payload[
+                "allow_external_modifications"
+            ] = $allow_external_modifications;
         }
         if ($force !== null) {
             $request_payload["force"] = $force;

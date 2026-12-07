@@ -4922,6 +4922,7 @@ namespace Seam\Resources\ActionAttempt\AssignCredential\Success\Result\Errors {
     {
         case FAILED_TO_ISSUE = "failed_to_issue";
         case ACCESS_NOT_PROVISIONED = "access_not_provisioned";
+        case FAILED_TO_DELETE = "failed_to_delete";
     }
 }
 

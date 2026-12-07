@@ -242,8 +242,8 @@ namespace Seam\Resources\UnmanagedAccessCode {
                     => \Seam\Resources\UnmanagedAccessCode\Errors\NoSpaceForAccessCodeOnDevice::from_json(
                     $json,
                 ),
-                \Seam\Resources\UnmanagedAccessCode\Errors\ErrorCode::CONFLICTING_EXTERNAL_MODIFICATION
-                    => \Seam\Resources\UnmanagedAccessCode\Errors\ConflictingExternalModification::from_json(
+                \Seam\Resources\UnmanagedAccessCode\Errors\ErrorCode::CONFLICTING_EXTERNAL_MODIFICATIONS
+                    => \Seam\Resources\UnmanagedAccessCode\Errors\ConflictingExternalModifications::from_json(
                     $json,
                 ),
                 \Seam\Resources\UnmanagedAccessCode\Errors\ErrorCode::ACCESS_CODE_INACTIVE
@@ -675,12 +675,12 @@ namespace Seam\Resources\UnmanagedAccessCode\Errors {
     /**
      * Code was modified or removed externally after Seam successfully set it on the device. The external change conflicts with the state that Seam is trying to apply, so Seam will attempt to set the code on the device again.
      */
-    final class ConflictingExternalModification extends
+    final class ConflictingExternalModifications extends
         \Seam\Resources\UnmanagedAccessCode\Errors
     {
         public static function from_json(
             mixed $json,
-        ): ConflictingExternalModification|null {
+        ): ConflictingExternalModifications|null {
             if (!$json) {
                 return null;
             }
@@ -693,7 +693,7 @@ namespace Seam\Resources\UnmanagedAccessCode\Errors {
                 modified_fields: array_map(
                     fn(
                         $m,
-                    ) => \Seam\Resources\UnmanagedAccessCode\Errors\ConflictingExternalModification\ModifiedFields::from_json(
+                    ) => \Seam\Resources\UnmanagedAccessCode\Errors\ConflictingExternalModifications\ModifiedFields::from_json(
                         $m,
                     ),
                     $json->modified_fields ?? [],
@@ -719,7 +719,7 @@ namespace Seam\Resources\UnmanagedAccessCode\Errors {
             /**
              * Indicates the type of external modification. `modified` means the code's PIN or schedule was changed. `removed` means the code was deleted from the device. `deactivated` means the code is still on the device but was disabled or suspended.
              *
-             * @var value-of<\Seam\Resources\UnmanagedAccessCode\Errors\ConflictingExternalModification\ChangeType>|string|null
+             * @var value-of<\Seam\Resources\UnmanagedAccessCode\Errors\ConflictingExternalModifications\ChangeType>|string|null
              */
             public string|null $change_type = null,
             /**
@@ -729,7 +729,7 @@ namespace Seam\Resources\UnmanagedAccessCode\Errors {
             /**
              * List of fields that were changed externally, with their previous and new values.
              *
-             * @var list<\Seam\Resources\UnmanagedAccessCode\Errors\ConflictingExternalModification\ModifiedFields>|null
+             * @var list<\Seam\Resources\UnmanagedAccessCode\Errors\ConflictingExternalModifications\ModifiedFields>|null
              */
             public array|null $modified_fields = null,
         ) {
@@ -1552,7 +1552,7 @@ namespace Seam\Resources\UnmanagedAccessCode\Errors {
         case FAILED_TO_REMOVE_FROM_DEVICE = "failed_to_remove_from_device";
         case DUPLICATE_CODE_ON_DEVICE = "duplicate_code_on_device";
         case NO_SPACE_FOR_ACCESS_CODE_ON_DEVICE = "no_space_for_access_code_on_device";
-        case CONFLICTING_EXTERNAL_MODIFICATION = "conflicting_external_modification";
+        case CONFLICTING_EXTERNAL_MODIFICATIONS = "conflicting_external_modifications";
         case ACCESS_CODE_INACTIVE = "access_code_inactive";
         case CODE_CONSTRAINTS_VIOLATED = "code_constraints_violated";
         case FAILED_TO_DELETE = "failed_to_delete";
@@ -1574,7 +1574,7 @@ namespace Seam\Resources\UnmanagedAccessCode\Errors {
     }
 }
 
-namespace Seam\Resources\UnmanagedAccessCode\Errors\ConflictingExternalModification {
+namespace Seam\Resources\UnmanagedAccessCode\Errors\ConflictingExternalModifications {
     /**
      * List of fields that were changed externally, with their previous and new values.
      */

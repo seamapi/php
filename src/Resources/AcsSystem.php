@@ -351,6 +351,7 @@ namespace Seam\Resources\AcsSystem {
         case HOTEK_SITE = "hotek_site";
         case KISI_ORGANIZATION = "kisi_organization";
         case AKILES_ORGANIZATION = "akiles_organization";
+        case HIKVISION_TERMINAL = "hikvision_terminal";
     }
 }
 

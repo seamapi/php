@@ -156,6 +156,10 @@ namespace Seam\Resources\UnmanagedAccessMethod {
                     => \Seam\Resources\UnmanagedAccessMethod\Errors\AccessNotProvisioned::from_json(
                     $json,
                 ),
+                \Seam\Resources\UnmanagedAccessMethod\Errors\ErrorCode::FAILED_TO_DELETE
+                    => \Seam\Resources\UnmanagedAccessMethod\Errors\FailedToDelete::from_json(
+                    $json,
+                ),
                 default => new self(
                     created_at: $json->created_at ?? null,
                     error_code: $json->error_code ?? null,
@@ -410,10 +414,53 @@ namespace Seam\Resources\UnmanagedAccessMethod\Errors {
         }
     }
 
+    /**
+     * Indicates that Seam has not removed this [access method](https://www.seam.co/docs/use-cases/granting-access/creating-an-access-grant) from every device and access system in time after its access grant ended or the access method was deleted, so the recipient may still have access. This usually points to an offline or disconnected device. Seam keeps trying to remove it, and this error clears automatically once the access method is removed.
+     */
+    final class FailedToDelete extends
+        \Seam\Resources\UnmanagedAccessMethod\Errors
+    {
+        public static function from_json(mixed $json): FailedToDelete|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             *
+             * @var value-of<\Seam\Resources\UnmanagedAccessMethod\Errors\ErrorCode>|string|null
+             */
+            string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            string|null $message,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                error_code: $error_code,
+                message: $message,
+            );
+        }
+    }
+
     enum ErrorCode: string
     {
         case FAILED_TO_ISSUE = "failed_to_issue";
         case ACCESS_NOT_PROVISIONED = "access_not_provisioned";
+        case FAILED_TO_DELETE = "failed_to_delete";
     }
 }
 

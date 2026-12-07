@@ -43,6 +43,7 @@ class AccessGrantsClient
      * @param string $starts_at Date and time at which the validity of the new grant starts, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
      * @param mixed $user_identity When used, creates a new user identity with the given details, and grants them access.
      * @param string $user_identity_id ID of user identity for whom access is being granted.
+     * @param string $workflow_key Your key for the workflow this Access Grant belongs to, for example a guest stay and the cleaning and inspection visits that serve it. Access codes that Access Grants with the same `workflow_key` place on the same device use credits once, for Access Grants created within 30 days of the first one with that key. Access Grants created from reservations you push with `/customers/push_data` are billed by reservation and do not share credits with Access Grants created here.
      * @return AccessGrant OK
      */
     public function create(
@@ -59,6 +60,7 @@ class AccessGrantsClient
         ?string $starts_at = null,
         mixed $user_identity = null,
         ?string $user_identity_id = null,
+        ?string $workflow_key = null,
     ): AccessGrant {
         $request_payload = [];
 
@@ -102,6 +104,9 @@ class AccessGrantsClient
         }
         if ($user_identity_id !== null) {
             $request_payload["user_identity_id"] = $user_identity_id;
+        }
+        if ($workflow_key !== null) {
+            $request_payload["workflow_key"] = $workflow_key;
         }
 
         $res = Body::decode(

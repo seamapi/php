@@ -199,6 +199,7 @@ namespace Seam\Resources\DeviceProvider {
         case FOUR_SUITES = "four_suites";
         case DORMAKABA_ORACODE = "dormakaba_oracode";
         case DORMAKABA_ORACODE_IHO = "dormakaba_oracode_iho";
+        case DORMAKABA_LYAZON = "dormakaba_lyazon";
         case PTI = "pti";
         case WYZE = "wyze";
         case SEAM_PASSPORT = "seam_passport";
@@ -207,6 +208,9 @@ namespace Seam\Resources\DeviceProvider {
         case TEDEE = "tedee";
         case HONEYWELL_RESIDEO = "honeywell_resideo";
         case HONEYWELL_TCC = "honeywell_tcc";
+        case NEXIA = "nexia";
+        case TRANE_HOME = "trane_home";
+        case AMERICAN_STANDARD_HOME = "american_standard_home";
         case FIRST_ALERT = "first_alert";
         case LATCH = "latch";
         case AKILES = "akiles";
@@ -245,6 +249,8 @@ namespace Seam\Resources\DeviceProvider {
         case SONOS = "sonos";
         case HAYWARD_OMNILOGIC = "hayward_omnilogic";
         case JANDY_IAQUALINK = "jandy_iaqualink";
+        case PENTAIR_INTELLICENTER = "pentair_intellicenter";
+        case HIKVISION = "hikvision";
         case TUYA = "tuya";
     }
 }

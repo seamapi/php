@@ -650,6 +650,7 @@ namespace Seam\Resources\UnmanagedDevice {
         case IGLOOHOME_LOCK = "igloohome_lock";
         case FOUR_SUITES_DOOR = "four_suites_door";
         case DORMAKABA_ORACODE_DOOR = "dormakaba_oracode_door";
+        case DORMAKABA_LYAZON_LOCK = "dormakaba_lyazon_lock";
         case TEDEE_LOCK = "tedee_lock";
         case AKILES_LOCK = "akiles_lock";
         case ULTRALOQ_LOCK = "ultraloq_lock";
@@ -671,6 +672,7 @@ namespace Seam\Resources\UnmanagedDevice {
         case SENSIBO_THERMOSTAT = "sensibo_thermostat";
         case CIELO_THERMOSTAT = "cielo_thermostat";
         case HONEYWELL_TCC_THERMOSTAT = "honeywell_tcc_thermostat";
+        case NEXIA_THERMOSTAT = "nexia_thermostat";
         case SMARTTHINGS_THERMOSTAT = "smartthings_thermostat";
         case IOS_PHONE = "ios_phone";
         case ANDROID_PHONE = "android_phone";
