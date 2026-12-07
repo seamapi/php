@@ -21,6 +21,8 @@ namespace Seam\Resources {
             }
             return new self(
                 access_code_id: $json->access_code_id ?? null,
+                allow_external_modifications: $json->allow_external_modifications ??
+                    null,
                 code: $json->code ?? null,
                 common_code_key: $json->common_code_key ?? null,
                 created_at: $json->created_at ?? null,
@@ -31,8 +33,6 @@ namespace Seam\Resources {
                     $json->errors ?? [],
                 ),
                 is_backup_access_code_available: $json->is_backup_access_code_available ??
-                    null,
-                is_external_modification_allowed: $json->is_external_modification_allowed ??
                     null,
                 is_managed: $json->is_managed ?? null,
                 is_offline_access_code: $json->is_offline_access_code ?? null,
@@ -64,6 +64,8 @@ namespace Seam\Resources {
                     : null,
                 ends_at: $json->ends_at ?? null,
                 is_backup: $json->is_backup ?? null,
+                is_external_modification_allowed: $json->is_external_modification_allowed ??
+                    null,
                 is_scheduled_on_device: $json->is_scheduled_on_device ?? null,
                 is_waiting_for_code_assignment: $json->is_waiting_for_code_assignment ??
                     null,
@@ -78,6 +80,10 @@ namespace Seam\Resources {
              * Unique identifier for the access code.
              */
             public string|null $access_code_id,
+            /**
+             * Indicates whether [external modifications](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/external-modifications) of the access code are allowed.
+             */
+            public bool|null $allow_external_modifications,
             /**
              * Code used for access. Typically, a numeric or alphanumeric string.
              */
@@ -108,10 +114,6 @@ namespace Seam\Resources {
              * Indicates whether a backup access code is available for use if the primary access code is lost or compromised.
              */
             public bool|null $is_backup_access_code_available,
-            /**
-             * Indicates whether changes to the access code from external sources are permitted.
-             */
-            public bool|null $is_external_modification_allowed,
             /**
              * Indicates whether Seam manages the access code.
              */
@@ -169,6 +171,10 @@ namespace Seam\Resources {
              * Indicates whether the access code is a backup code.
              */
             public bool|null $is_backup = null,
+            /**
+             * @deprecated Use `allow_external_modifications` instead.
+             */
+            public bool|null $is_external_modification_allowed = null,
             /**
              * Indicates whether the code is set on the device according to a preconfigured schedule.
              */
@@ -286,8 +292,8 @@ namespace Seam\Resources\AccessCode {
                     => \Seam\Resources\AccessCode\Errors\NoSpaceForAccessCodeOnDevice::from_json(
                     $json,
                 ),
-                \Seam\Resources\AccessCode\Errors\ErrorCode::CONFLICTING_EXTERNAL_MODIFICATION
-                    => \Seam\Resources\AccessCode\Errors\ConflictingExternalModification::from_json(
+                \Seam\Resources\AccessCode\Errors\ErrorCode::CONFLICTING_EXTERNAL_MODIFICATIONS
+                    => \Seam\Resources\AccessCode\Errors\ConflictingExternalModifications::from_json(
                     $json,
                 ),
                 \Seam\Resources\AccessCode\Errors\ErrorCode::ACCESS_CODE_INACTIVE
@@ -787,12 +793,12 @@ namespace Seam\Resources\AccessCode\Errors {
     /**
      * Code was modified or removed externally after Seam successfully set it on the device. The external change conflicts with the state that Seam is trying to apply, so Seam will attempt to set the code on the device again.
      */
-    final class ConflictingExternalModification extends
+    final class ConflictingExternalModifications extends
         \Seam\Resources\AccessCode\Errors
     {
         public static function from_json(
             mixed $json,
-        ): ConflictingExternalModification|null {
+        ): ConflictingExternalModifications|null {
             if (!$json) {
                 return null;
             }
@@ -805,7 +811,7 @@ namespace Seam\Resources\AccessCode\Errors {
                 modified_fields: array_map(
                     fn(
                         $m,
-                    ) => \Seam\Resources\AccessCode\Errors\ConflictingExternalModification\ModifiedFields::from_json(
+                    ) => \Seam\Resources\AccessCode\Errors\ConflictingExternalModifications\ModifiedFields::from_json(
                         $m,
                     ),
                     $json->modified_fields ?? [],
@@ -831,7 +837,7 @@ namespace Seam\Resources\AccessCode\Errors {
             /**
              * Indicates the type of external modification. `modified` means the code's PIN or schedule was changed. `removed` means the code was deleted from the device. `deactivated` means the code is still on the device but was disabled or suspended.
              *
-             * @var value-of<\Seam\Resources\AccessCode\Errors\ConflictingExternalModification\ChangeType>|string|null
+             * @var value-of<\Seam\Resources\AccessCode\Errors\ConflictingExternalModifications\ChangeType>|string|null
              */
             public string|null $change_type = null,
             /**
@@ -841,7 +847,7 @@ namespace Seam\Resources\AccessCode\Errors {
             /**
              * List of fields that were changed externally, with their previous and new values.
              *
-             * @var list<\Seam\Resources\AccessCode\Errors\ConflictingExternalModification\ModifiedFields>|null
+             * @var list<\Seam\Resources\AccessCode\Errors\ConflictingExternalModifications\ModifiedFields>|null
              */
             public array|null $modified_fields = null,
         ) {
@@ -1656,7 +1662,7 @@ namespace Seam\Resources\AccessCode\Errors {
         case FAILED_TO_REMOVE_FROM_DEVICE = "failed_to_remove_from_device";
         case DUPLICATE_CODE_ON_DEVICE = "duplicate_code_on_device";
         case NO_SPACE_FOR_ACCESS_CODE_ON_DEVICE = "no_space_for_access_code_on_device";
-        case CONFLICTING_EXTERNAL_MODIFICATION = "conflicting_external_modification";
+        case CONFLICTING_EXTERNAL_MODIFICATIONS = "conflicting_external_modifications";
         case ACCESS_CODE_INACTIVE = "access_code_inactive";
         case CODE_CONSTRAINTS_VIOLATED = "code_constraints_violated";
         case FAILED_TO_DELETE = "failed_to_delete";
@@ -1678,7 +1684,7 @@ namespace Seam\Resources\AccessCode\Errors {
     }
 }
 
-namespace Seam\Resources\AccessCode\Errors\ConflictingExternalModification {
+namespace Seam\Resources\AccessCode\Errors\ConflictingExternalModifications {
     /**
      * List of fields that were changed externally, with their previous and new values.
      */

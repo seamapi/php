@@ -780,6 +780,13 @@ namespace Seam\Resources\Device {
                 currently_triggering_noise_threshold_ids: $json->currently_triggering_noise_threshold_ids ??
                     null,
                 door_open: $json->door_open ?? null,
+                dormakaba_lyazon_metadata: isset(
+                    $json->dormakaba_lyazon_metadata,
+                )
+                    ? \Seam\Resources\Device\Properties\DormakabaLyazonMetadata::from_json(
+                        $json->dormakaba_lyazon_metadata,
+                    )
+                    : null,
                 dormakaba_oracode_iho_metadata: isset(
                     $json->dormakaba_oracode_iho_metadata,
                 )
@@ -823,11 +830,6 @@ namespace Seam\Resources\Device {
                 )
                     ? \Seam\Resources\Device\Properties\HoneywellResideoMetadata::from_json(
                         $json->honeywell_resideo_metadata,
-                    )
-                    : null,
-                honeywell_tcc_metadata: isset($json->honeywell_tcc_metadata)
-                    ? \Seam\Resources\Device\Properties\HoneywellTccMetadata::from_json(
-                        $json->honeywell_tcc_metadata,
                     )
                     : null,
                 igloo_metadata: isset($json->igloo_metadata)
@@ -1218,6 +1220,10 @@ namespace Seam\Resources\Device {
              */
             public bool|null $door_open = null,
             /**
+             * Metadata for a dormakaba Lyazon device.
+             */
+            public \Seam\Resources\Device\Properties\DormakabaLyazonMetadata|null $dormakaba_lyazon_metadata = null,
+            /**
              * Metadata for a dormakaba Oracode Homeowner's Portal device.
              */
             public \Seam\Resources\Device\Properties\DormakabaOracodeIhoMetadata|null $dormakaba_oracode_iho_metadata = null,
@@ -1257,10 +1263,6 @@ namespace Seam\Resources\Device {
              * Metadata for a Honeywell Resideo device.
              */
             public \Seam\Resources\Device\Properties\HoneywellResideoMetadata|null $honeywell_resideo_metadata = null,
-            /**
-             * Metadata for a Honeywell Total Connect Comfort thermostat.
-             */
-            public \Seam\Resources\Device\Properties\HoneywellTccMetadata|null $honeywell_tcc_metadata = null,
             /**
              * Metadata for an igloo device.
              */
@@ -1741,6 +1743,7 @@ namespace Seam\Resources\Device {
         case IGLOOHOME_LOCK = "igloohome_lock";
         case FOUR_SUITES_DOOR = "four_suites_door";
         case DORMAKABA_ORACODE_DOOR = "dormakaba_oracode_door";
+        case DORMAKABA_LYAZON_LOCK = "dormakaba_lyazon_lock";
         case TEDEE_LOCK = "tedee_lock";
         case AKILES_LOCK = "akiles_lock";
         case ULTRALOQ_LOCK = "ultraloq_lock";
@@ -1762,6 +1765,7 @@ namespace Seam\Resources\Device {
         case SENSIBO_THERMOSTAT = "sensibo_thermostat";
         case CIELO_THERMOSTAT = "cielo_thermostat";
         case HONEYWELL_TCC_THERMOSTAT = "honeywell_tcc_thermostat";
+        case NEXIA_THERMOSTAT = "nexia_thermostat";
         case SMARTTHINGS_THERMOSTAT = "smartthings_thermostat";
         case IOS_PHONE = "ios_phone";
         case ANDROID_PHONE = "android_phone";
@@ -3075,6 +3079,76 @@ namespace Seam\Resources\Device\Properties {
     }
 
     /**
+     * Metadata for a dormakaba Lyazon device.
+     */
+    class DormakabaLyazonMetadata
+    {
+        public static function from_json(
+            mixed $json,
+        ): DormakabaLyazonMetadata|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                commissioned: $json->commissioned ?? null,
+                credential_operation_mode: $json->credential_operation_mode ??
+                    null,
+                device_id: $json->device_id ?? null,
+                firmware_version: $json->firmware_version ?? null,
+                model: $json->model ?? null,
+                name: $json->name ?? null,
+                operation_mode: $json->operation_mode ?? null,
+                site_id: $json->site_id ?? null,
+                site_name: $json->site_name ?? null,
+                wifi_rssi_state: $json->wifi_rssi_state ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Whether the dormakaba Lyazon device has been commissioned.
+             */
+            public bool|null $commissioned = null,
+            /**
+             * Credential operation mode of the dormakaba Lyazon device, either `online` or `offline`.
+             */
+            public string|null $credential_operation_mode = null,
+            /**
+             * Device ID for a dormakaba Lyazon access device.
+             */
+            public string|null $device_id = null,
+            /**
+             * Firmware version of the dormakaba Lyazon device.
+             */
+            public string|null $firmware_version = null,
+            /**
+             * Model of the dormakaba Lyazon device, for example `EVO-LZ-D` or `EVO-LZ-M`.
+             */
+            public string|null $model = null,
+            /**
+             * Name of the dormakaba Lyazon access device.
+             */
+            public string|null $name = null,
+            /**
+             * Operation mode of the dormakaba Lyazon device, either `online` or `offline`.
+             */
+            public string|null $operation_mode = null,
+            /**
+             * ID of the site that contains the dormakaba Lyazon device.
+             */
+            public string|null $site_id = null,
+            /**
+             * Name of the site that contains the dormakaba Lyazon device.
+             */
+            public string|null $site_name = null,
+            /**
+             * Wi-Fi signal strength state reported by the dormakaba Lyazon device.
+             */
+            public string|null $wifi_rssi_state = null,
+        ) {}
+    }
+
+    /**
      * Metadata for a dormakaba Oracode Homeowner's Portal device.
      */
     class DormakabaOracodeIhoMetadata
@@ -3326,44 +3400,6 @@ namespace Seam\Resources\Device\Properties {
              * Device ID for a Honeywell Resideo device.
              */
             public string|null $honeywell_resideo_device_id = null,
-        ) {}
-    }
-
-    /**
-     * Metadata for a Honeywell Total Connect Comfort thermostat.
-     */
-    class HoneywellTccMetadata
-    {
-        public static function from_json(mixed $json): HoneywellTccMetadata|null
-        {
-            if (!$json) {
-                return null;
-            }
-            return new self(
-                device_id: $json->device_id ?? null,
-                device_name: $json->device_name ?? null,
-                location_id: $json->location_id ?? null,
-                mac_address: $json->mac_address ?? null,
-            );
-        }
-
-        public function __construct(
-            /**
-             * Device ID of the thermostat in Honeywell Total Connect Comfort.
-             */
-            public string|null $device_id = null,
-            /**
-             * Name of the thermostat in Honeywell Total Connect Comfort.
-             */
-            public string|null $device_name = null,
-            /**
-             * ID of the Honeywell Total Connect Comfort location that the thermostat belongs to.
-             */
-            public string|null $location_id = null,
-            /**
-             * MAC address of the thermostat, as Honeywell Total Connect Comfort reports it.
-             */
-            public string|null $mac_address = null,
         ) {}
     }
 
