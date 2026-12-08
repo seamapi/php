@@ -832,6 +832,11 @@ namespace Seam\Resources\Device {
                         $json->honeywell_resideo_metadata,
                     )
                     : null,
+                honeywell_tcc_metadata: isset($json->honeywell_tcc_metadata)
+                    ? \Seam\Resources\Device\Properties\HoneywellTccMetadata::from_json(
+                        $json->honeywell_tcc_metadata,
+                    )
+                    : null,
                 igloo_metadata: isset($json->igloo_metadata)
                     ? \Seam\Resources\Device\Properties\IglooMetadata::from_json(
                         $json->igloo_metadata,
@@ -1263,6 +1268,10 @@ namespace Seam\Resources\Device {
              * Metadata for a Honeywell Resideo device.
              */
             public \Seam\Resources\Device\Properties\HoneywellResideoMetadata|null $honeywell_resideo_metadata = null,
+            /**
+             * Metadata for a Honeywell Total Connect Comfort thermostat.
+             */
+            public \Seam\Resources\Device\Properties\HoneywellTccMetadata|null $honeywell_tcc_metadata = null,
             /**
              * Metadata for an igloo device.
              */
@@ -3400,6 +3409,44 @@ namespace Seam\Resources\Device\Properties {
              * Device ID for a Honeywell Resideo device.
              */
             public string|null $honeywell_resideo_device_id = null,
+        ) {}
+    }
+
+    /**
+     * Metadata for a Honeywell Total Connect Comfort thermostat.
+     */
+    class HoneywellTccMetadata
+    {
+        public static function from_json(mixed $json): HoneywellTccMetadata|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                device_id: $json->device_id ?? null,
+                device_name: $json->device_name ?? null,
+                location_id: $json->location_id ?? null,
+                mac_address: $json->mac_address ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Device ID of the thermostat in Honeywell Total Connect Comfort.
+             */
+            public string|null $device_id = null,
+            /**
+             * Name of the thermostat in Honeywell Total Connect Comfort.
+             */
+            public string|null $device_name = null,
+            /**
+             * ID of the Honeywell Total Connect Comfort location that the thermostat belongs to.
+             */
+            public string|null $location_id = null,
+            /**
+             * MAC address of the thermostat, as Honeywell Total Connect Comfort reports it.
+             */
+            public string|null $mac_address = null,
         ) {}
     }
 
