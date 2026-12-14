@@ -1,6 +1,6 @@
 {
   "name": "@seamapi/php",
-  "version": "4.47.1",
+  "version": "4.48.0",
   "type": "module",
   "private": true,
   "license": "MIT",
