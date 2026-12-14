@@ -74,7 +74,7 @@ namespace Seam\Resources {
              */
             public string|null $workspace_id,
             /**
-             * Reservation/stay-related defaults for the space. Also carries the provider/PMS-supplied name under a `<connector_type>_name` key (e.g. `guesty_name`), which Seam preserves when you rename the space (read-only — managed by Seam).
+             * Reservation/stay-related defaults for the space. Also carries the connector-supplied name under a `<connector_type>_name` key, which Seam preserves when you rename the space (read-only — managed by Seam).
              */
             public \Seam\Resources\Space\CustomerData|null $customer_data = null,
             /**
@@ -95,7 +95,7 @@ namespace Seam\Resources {
 
 namespace Seam\Resources\Space {
     /**
-     * Reservation/stay-related defaults for the space. Also carries the provider/PMS-supplied name under a `<connector_type>_name` key (e.g. `guesty_name`), which Seam preserves when you rename the space (read-only — managed by Seam).
+     * Reservation/stay-related defaults for the space. Also carries the connector-supplied name under a `<connector_type>_name` key, which Seam preserves when you rename the space (read-only — managed by Seam).
      */
     class CustomerData
     {

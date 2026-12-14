@@ -34,6 +34,7 @@ namespace Seam\Resources {
                 ),
                 is_backup_access_code_available: $json->is_backup_access_code_available ??
                     null,
+                is_issued: $json->is_issued ?? null,
                 is_managed: $json->is_managed ?? null,
                 is_offline_access_code: $json->is_offline_access_code ?? null,
                 is_one_time_use: $json->is_one_time_use ?? null,
@@ -46,7 +47,6 @@ namespace Seam\Resources {
                     ),
                     $json->pending_mutations ?? [],
                 ),
-                status: $json->status ?? null,
                 type: $json->type ?? null,
                 warnings: array_map(
                     fn($w) => \Seam\Resources\AccessCode\Warnings::from_json(
@@ -72,6 +72,7 @@ namespace Seam\Resources {
                 pulled_backup_access_code_id: $json->pulled_backup_access_code_id ??
                     null,
                 starts_at: $json->starts_at ?? null,
+                status: $json->status ?? null,
             );
         }
 
@@ -115,6 +116,10 @@ namespace Seam\Resources {
              */
             public bool|null $is_backup_access_code_available,
             /**
+             * Indicates whether the access code has been issued.
+             */
+            public bool|null $is_issued,
+            /**
              * Indicates whether Seam manages the access code.
              */
             public true|null $is_managed,
@@ -136,13 +141,6 @@ namespace Seam\Resources {
              * @var list<\Seam\Resources\AccessCode\PendingMutations>
              */
             public array $pending_mutations,
-            /**
-             * Current status of the access code within the operational lifecycle. Values are `setting`, a transitional phase that indicates that the code is being configured or activated; `set`, which indicates that the code is active and operational; `unset`, which indicates a deactivated or unused state, either before activation or after deliberate deactivation; `removing`, which indicates a transitional period in which the code is being deleted or made inactive; and `unknown`, which indicates an indeterminate state, due to reasons such as system errors or incomplete data, that highlights a potential need for system review or troubleshooting. See also [Lifecycle of Access Codes](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/lifecycle-of-access-codes).
-             *
-             * @var value-of<\Seam\Resources\AccessCode\Status>|string|null
-             * @deprecated Use `display_status` to show a person the code's state. To make decisions, read `pending_mutations`, `errors`, `warnings`, `starts_at`, and `ends_at`.
-             */
-            public string|null $status,
             /**
              * Type of the access code. `ongoing` access codes are active continuously until deactivated manually. `time_bound` access codes have a specific duration.
              *
@@ -177,10 +175,14 @@ namespace Seam\Resources {
             public bool|null $is_external_modification_allowed = null,
             /**
              * Indicates whether the code is set on the device according to a preconfigured schedule.
+             *
+             * @deprecated Use `is_issued` instead.
              */
             public bool|null $is_scheduled_on_device = null,
             /**
              * Indicates whether the access code is waiting for a code assignment.
+             *
+             * @deprecated Check whether `code` is `null`. Use `pending_mutations` to track outstanding changes.
              */
             public bool|null $is_waiting_for_code_assignment = null,
             /**
@@ -191,6 +193,13 @@ namespace Seam\Resources {
              * Date and time at which the time-bound access code becomes active.
              */
             public string|null $starts_at = null,
+            /**
+             * Current status of the access code within the operational lifecycle. Values are `setting`, a transitional phase that indicates that the code is being configured or activated; `set`, which indicates that the code is active and operational; `unset`, which indicates a deactivated or unused state, either before activation or after deliberate deactivation; `removing`, which indicates a transitional period in which the code is being deleted or made inactive; and `unknown`, which indicates an indeterminate state, due to reasons such as system errors or incomplete data, that highlights a potential need for system review or troubleshooting. See also [Lifecycle of Access Codes](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes/lifecycle-of-access-codes).
+             *
+             * @var value-of<\Seam\Resources\AccessCode\Status>|string|null
+             * @deprecated Use `display_status` to show a person the code's state. To make decisions, read `pending_mutations`, `errors`, `warnings`, `starts_at`, and `ends_at`.
+             */
+            public string|null $status = null,
         ) {}
     }
 }
@@ -304,8 +313,20 @@ namespace Seam\Resources\AccessCode {
                     => \Seam\Resources\AccessCode\Errors\CodeConstraintsViolated::from_json(
                     $json,
                 ),
+                \Seam\Resources\AccessCode\Errors\ErrorCode::FAILED_TO_ISSUE
+                    => \Seam\Resources\AccessCode\Errors\FailedToIssue::from_json(
+                    $json,
+                ),
+                \Seam\Resources\AccessCode\Errors\ErrorCode::FAILED_TO_UPDATE
+                    => \Seam\Resources\AccessCode\Errors\FailedToUpdate::from_json(
+                    $json,
+                ),
                 \Seam\Resources\AccessCode\Errors\ErrorCode::FAILED_TO_DELETE
                     => \Seam\Resources\AccessCode\Errors\FailedToDelete::from_json(
+                    $json,
+                ),
+                \Seam\Resources\AccessCode\Errors\ErrorCode::FAILED_TO_REVERT_EXTERNAL_MODIFICATIONS
+                    => \Seam\Resources\AccessCode\Errors\FailedToRevertExternalModifications::from_json(
                     $json,
                 ),
                 \Seam\Resources\AccessCode\Errors\ErrorCode::ACCOUNT_DISCONNECTED
@@ -491,6 +512,10 @@ namespace Seam\Resources\AccessCode {
                 ),
                 \Seam\Resources\AccessCode\Warnings\WarningCode::DELAY_IN_REMOVING_FROM_DEVICE
                     => \Seam\Resources\AccessCode\Warnings\DelayInRemovingFromDevice::from_json(
+                    $json,
+                ),
+                \Seam\Resources\AccessCode\Warnings\WarningCode::DELAY_IN_ISSUING
+                    => \Seam\Resources\AccessCode\Warnings\DelayInIssuing::from_json(
                     $json,
                 ),
                 \Seam\Resources\AccessCode\Warnings\WarningCode::THIRD_PARTY_INTEGRATION_DETECTED
@@ -942,12 +967,140 @@ namespace Seam\Resources\AccessCode\Errors {
     }
 
     /**
+     * Seam was unable to issue this access code before its start time, so the recipient may be unable to unlock the device. This usually points to a problem that needs attention, such as an offline or disconnected device. This error clears automatically if the access code is eventually issued.
+     */
+    final class FailedToIssue extends \Seam\Resources\AccessCode\Errors
+    {
+        public static function from_json(mixed $json): FailedToIssue|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                error_code: $json->error_code ?? null,
+                is_access_code_error: $json->is_access_code_error ?? null,
+                message: $json->message ?? null,
+                created_at: $json->created_at ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             *
+             * @var value-of<\Seam\Resources\AccessCode\Errors\ErrorCode>|string|null
+             */
+            string|null $error_code,
+            /**
+             * Indicates that this is an access code error.
+             */
+            public true|null $is_access_code_error,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            string|null $message,
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at = null,
+        ) {
+            parent::__construct(error_code: $error_code, message: $message);
+        }
+    }
+
+    /**
+     * Seam was unable to apply this access code's requested update to the device, so the code on the device does not match its requested state. Seam keeps retrying, and this error clears automatically once the update is applied.
+     */
+    final class FailedToUpdate extends \Seam\Resources\AccessCode\Errors
+    {
+        public static function from_json(mixed $json): FailedToUpdate|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                error_code: $json->error_code ?? null,
+                is_access_code_error: $json->is_access_code_error ?? null,
+                message: $json->message ?? null,
+                created_at: $json->created_at ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             *
+             * @var value-of<\Seam\Resources\AccessCode\Errors\ErrorCode>|string|null
+             */
+            string|null $error_code,
+            /**
+             * Indicates that this is an access code error.
+             */
+            public true|null $is_access_code_error,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            string|null $message,
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at = null,
+        ) {
+            parent::__construct(error_code: $error_code, message: $message);
+        }
+    }
+
+    /**
      * Seam was unable to remove this access code from the device in time after it was deleted or its `ends_at` passed, so the recipient may still be able to unlock the device. Seam keeps trying to delete it, and this error clears automatically once the access code is no longer usable on the device.
      */
     final class FailedToDelete extends \Seam\Resources\AccessCode\Errors
     {
         public static function from_json(mixed $json): FailedToDelete|null
         {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                error_code: $json->error_code ?? null,
+                is_access_code_error: $json->is_access_code_error ?? null,
+                message: $json->message ?? null,
+                created_at: $json->created_at ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             *
+             * @var value-of<\Seam\Resources\AccessCode\Errors\ErrorCode>|string|null
+             */
+            string|null $error_code,
+            /**
+             * Indicates that this is an access code error.
+             */
+            public true|null $is_access_code_error,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            string|null $message,
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at = null,
+        ) {
+            parent::__construct(error_code: $error_code, message: $message);
+        }
+    }
+
+    /**
+     * Seam was unable to revert changes made outside Seam to this access code, which does not allow external modifications, so the code on the device does not match its requested state. Seam keeps retrying, and this error clears automatically once the device matches.
+     */
+    final class FailedToRevertExternalModifications extends
+        \Seam\Resources\AccessCode\Errors
+    {
+        public static function from_json(
+            mixed $json,
+        ): FailedToRevertExternalModifications|null {
             if (!$json) {
                 return null;
             }
@@ -1665,7 +1818,10 @@ namespace Seam\Resources\AccessCode\Errors {
         case CONFLICTING_EXTERNAL_MODIFICATIONS = "conflicting_external_modifications";
         case ACCESS_CODE_INACTIVE = "access_code_inactive";
         case CODE_CONSTRAINTS_VIOLATED = "code_constraints_violated";
+        case FAILED_TO_ISSUE = "failed_to_issue";
+        case FAILED_TO_UPDATE = "failed_to_update";
         case FAILED_TO_DELETE = "failed_to_delete";
+        case FAILED_TO_REVERT_EXTERNAL_MODIFICATIONS = "failed_to_revert_external_modifications";
         case ACCOUNT_DISCONNECTED = "account_disconnected";
         case SALTO_KS_SUBSCRIPTION_LIMIT_EXCEEDED = "salto_ks_subscription_limit_exceeded";
         case INSUFFICIENT_PERMISSIONS = "insufficient_permissions";
@@ -2434,6 +2590,47 @@ namespace Seam\Resources\AccessCode\Warnings {
     }
 
     /**
+     * Seam has not yet issued this access code, even though its start time is approaching, so access may not be ready when the recipient arrives. Seam is still attempting to issue it, and this warning clears automatically once issuance succeeds.
+     */
+    final class DelayInIssuing extends \Seam\Resources\AccessCode\Warnings
+    {
+        public static function from_json(mixed $json): DelayInIssuing|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+                created_at: $json->created_at ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             *
+             * @var value-of<\Seam\Resources\AccessCode\Warnings\WarningCode>|string|null
+             */
+            string|null $warning_code,
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            string|null $created_at = null,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                message: $message,
+                warning_code: $warning_code,
+            );
+        }
+    }
+
+    /**
      * Third-party integration detected that may cause access codes to fail.
      */
     final class ThirdPartyIntegrationDetected extends
@@ -2745,6 +2942,7 @@ namespace Seam\Resources\AccessCode\Warnings {
         case EXTERNAL_MODIFICATION_IN_EFFECT = "external_modification_in_effect";
         case DELAY_IN_SETTING_ON_DEVICE = "delay_in_setting_on_device";
         case DELAY_IN_REMOVING_FROM_DEVICE = "delay_in_removing_from_device";
+        case DELAY_IN_ISSUING = "delay_in_issuing";
         case THIRD_PARTY_INTEGRATION_DETECTED = "third_party_integration_detected";
         case IGLOO_ALGOPIN_MUST_BE_USED_WITHIN_24_HOURS = "igloo_algopin_must_be_used_within_24_hours";
         case MANAGEMENT_TRANSFERRED = "management_transferred";

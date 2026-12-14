@@ -60,6 +60,24 @@ namespace Seam\Resources {
                     => \Seam\Resources\Event\AccessCodeFailedToSetOnDevice::from_json(
                     $json,
                 ),
+                \Seam\Resources\Event\EventType::ACCESS_CODE_ISSUED
+                    => \Seam\Resources\Event\AccessCodeIssued::from_json($json),
+                \Seam\Resources\Event\EventType::ACCESS_CODE_DELAY_IN_ISSUING
+                    => \Seam\Resources\Event\AccessCodeDelayInIssuing::from_json(
+                    $json,
+                ),
+                \Seam\Resources\Event\EventType::ACCESS_CODE_FAILED_TO_ISSUE
+                    => \Seam\Resources\Event\AccessCodeFailedToIssue::from_json(
+                    $json,
+                ),
+                \Seam\Resources\Event\EventType::ACCESS_CODE_FAILED_TO_UPDATE
+                    => \Seam\Resources\Event\AccessCodeFailedToUpdate::from_json(
+                    $json,
+                ),
+                \Seam\Resources\Event\EventType::ACCESS_CODE_FAILED_TO_REVERT_EXTERNAL_MODIFICATIONS
+                    => \Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications::from_json(
+                    $json,
+                ),
                 \Seam\Resources\Event\EventType::ACCESS_CODE_FAILED_TO_DELETE
                     => \Seam\Resources\Event\AccessCodeFailedToDelete::from_json(
                     $json,
@@ -1705,6 +1723,817 @@ namespace Seam\Resources\Event {
              * @var array<string, string|bool>|\stdClass|null
              */
             public array|\stdClass|null $device_custom_metadata = null,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                event_description: $event_description,
+                event_id: $event_id,
+                event_type: $event_type,
+                occurred_at: $occurred_at,
+                workspace_id: $workspace_id,
+            );
+        }
+    }
+
+    /**
+     * An [access code](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes) was issued.
+     */
+    final class AccessCodeIssued extends \Seam\Resources\Event
+    {
+        public static function from_json(mixed $json): AccessCodeIssued|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                access_code_id: $json->access_code_id ?? null,
+                code: $json->code ?? null,
+                connected_account_id: $json->connected_account_id ?? null,
+                created_at: $json->created_at ?? null,
+                device_id: $json->device_id ?? null,
+                event_description: $json->event_description ?? null,
+                event_id: $json->event_id ?? null,
+                event_type: $json->event_type ?? null,
+                occurred_at: $json->occurred_at ?? null,
+                workspace_id: $json->workspace_id ?? null,
+                connected_account_custom_metadata: $json->connected_account_custom_metadata ??
+                    null,
+                device_custom_metadata: $json->device_custom_metadata ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the affected access code.
+             */
+            public string|null $access_code_id,
+            /**
+             * Code for the affected access code.
+             */
+            public string|null $code,
+            /**
+             * ID of the connected account associated with the affected access code.
+             */
+            public string|null $connected_account_id,
+            /**
+             * Date and time at which the event was created.
+             */
+            string|null $created_at,
+            /**
+             * ID of the device associated with the affected access code.
+             */
+            public string|null $device_id,
+            /**
+             * Human-readable description of the event. Persisted when the event is created (so the creating code, including a provider, can supply a tailored description) and otherwise derived from the event.
+             */
+            string|null $event_description,
+            /**
+             * ID of the event.
+             */
+            string|null $event_id,
+            /**
+             * @var value-of<\Seam\Resources\Event\EventType>|string|null
+             */
+            string|null $event_type,
+            /**
+             * Date and time at which the event occurred.
+             */
+            string|null $occurred_at,
+            /**
+             * ID of the workspace associated with the event.
+             */
+            string|null $workspace_id,
+            /**
+             * Custom metadata of the connected account, present when connected_account_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $connected_account_custom_metadata = null,
+            /**
+             * Custom metadata of the device, present when device_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $device_custom_metadata = null,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                event_description: $event_description,
+                event_id: $event_id,
+                event_type: $event_type,
+                occurred_at: $occurred_at,
+                workspace_id: $workspace_id,
+            );
+        }
+    }
+
+    /**
+     * Seam has not yet issued this [access code](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes), even though its start time is approaching, so access may not be ready when the recipient arrives. Seam is still attempting to issue it, and the accompanying `delay_in_issuing` warning clears automatically once issuance succeeds.
+     */
+    final class AccessCodeDelayInIssuing extends \Seam\Resources\Event
+    {
+        public static function from_json(
+            mixed $json,
+        ): AccessCodeDelayInIssuing|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                access_code_errors: array_map(
+                    fn(
+                        $a,
+                    ) => \Seam\Resources\Event\AccessCodeDelayInIssuing\AccessCodeErrors::from_json(
+                        $a,
+                    ),
+                    $json->access_code_errors ?? [],
+                ),
+                access_code_id: $json->access_code_id ?? null,
+                access_code_warnings: array_map(
+                    fn(
+                        $a,
+                    ) => \Seam\Resources\Event\AccessCodeDelayInIssuing\AccessCodeWarnings::from_json(
+                        $a,
+                    ),
+                    $json->access_code_warnings ?? [],
+                ),
+                connected_account_errors: array_map(
+                    fn(
+                        $c,
+                    ) => \Seam\Resources\Event\AccessCodeDelayInIssuing\ConnectedAccountErrors::from_json(
+                        $c,
+                    ),
+                    $json->connected_account_errors ?? [],
+                ),
+                connected_account_id: $json->connected_account_id ?? null,
+                connected_account_warnings: array_map(
+                    fn(
+                        $c,
+                    ) => \Seam\Resources\Event\AccessCodeDelayInIssuing\ConnectedAccountWarnings::from_json(
+                        $c,
+                    ),
+                    $json->connected_account_warnings ?? [],
+                ),
+                created_at: $json->created_at ?? null,
+                device_errors: array_map(
+                    fn(
+                        $d,
+                    ) => \Seam\Resources\Event\AccessCodeDelayInIssuing\DeviceErrors::from_json(
+                        $d,
+                    ),
+                    $json->device_errors ?? [],
+                ),
+                device_id: $json->device_id ?? null,
+                device_warnings: array_map(
+                    fn(
+                        $d,
+                    ) => \Seam\Resources\Event\AccessCodeDelayInIssuing\DeviceWarnings::from_json(
+                        $d,
+                    ),
+                    $json->device_warnings ?? [],
+                ),
+                event_description: $json->event_description ?? null,
+                event_id: $json->event_id ?? null,
+                event_type: $json->event_type ?? null,
+                occurred_at: $json->occurred_at ?? null,
+                workspace_id: $json->workspace_id ?? null,
+                connected_account_custom_metadata: $json->connected_account_custom_metadata ??
+                    null,
+                device_custom_metadata: $json->device_custom_metadata ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Errors associated with the access code.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeDelayInIssuing\AccessCodeErrors>
+             */
+            public array $access_code_errors,
+            /**
+             * ID of the affected access code.
+             */
+            public string|null $access_code_id,
+            /**
+             * Warnings associated with the access code.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeDelayInIssuing\AccessCodeWarnings>
+             */
+            public array $access_code_warnings,
+            /**
+             * Errors associated with the connected account.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeDelayInIssuing\ConnectedAccountErrors>
+             */
+            public array $connected_account_errors,
+            /**
+             * ID of the connected account associated with the affected access code.
+             */
+            public string|null $connected_account_id,
+            /**
+             * Warnings associated with the connected account.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeDelayInIssuing\ConnectedAccountWarnings>
+             */
+            public array $connected_account_warnings,
+            /**
+             * Date and time at which the event was created.
+             */
+            string|null $created_at,
+            /**
+             * Errors associated with the device.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeDelayInIssuing\DeviceErrors>
+             */
+            public array $device_errors,
+            /**
+             * ID of the device associated with the affected access code.
+             */
+            public string|null $device_id,
+            /**
+             * Warnings associated with the device.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeDelayInIssuing\DeviceWarnings>
+             */
+            public array $device_warnings,
+            /**
+             * Human-readable description of the event. Persisted when the event is created (so the creating code, including a provider, can supply a tailored description) and otherwise derived from the event.
+             */
+            string|null $event_description,
+            /**
+             * ID of the event.
+             */
+            string|null $event_id,
+            /**
+             * @var value-of<\Seam\Resources\Event\EventType>|string|null
+             */
+            string|null $event_type,
+            /**
+             * Date and time at which the event occurred.
+             */
+            string|null $occurred_at,
+            /**
+             * ID of the workspace associated with the event.
+             */
+            string|null $workspace_id,
+            /**
+             * Custom metadata of the connected account, present when connected_account_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $connected_account_custom_metadata = null,
+            /**
+             * Custom metadata of the device, present when device_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $device_custom_metadata = null,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                event_description: $event_description,
+                event_id: $event_id,
+                event_type: $event_type,
+                occurred_at: $occurred_at,
+                workspace_id: $workspace_id,
+            );
+        }
+    }
+
+    /**
+     * Seam was unable to issue this [access code](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes) before its start time, so the recipient may be unable to unlock the device. This usually points to a problem that needs attention, such as an offline or disconnected device. The accompanying `failed_to_issue` error clears automatically if the access code is eventually issued.
+     */
+    final class AccessCodeFailedToIssue extends \Seam\Resources\Event
+    {
+        public static function from_json(
+            mixed $json,
+        ): AccessCodeFailedToIssue|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                access_code_errors: array_map(
+                    fn(
+                        $a,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToIssue\AccessCodeErrors::from_json(
+                        $a,
+                    ),
+                    $json->access_code_errors ?? [],
+                ),
+                access_code_id: $json->access_code_id ?? null,
+                access_code_warnings: array_map(
+                    fn(
+                        $a,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToIssue\AccessCodeWarnings::from_json(
+                        $a,
+                    ),
+                    $json->access_code_warnings ?? [],
+                ),
+                connected_account_errors: array_map(
+                    fn(
+                        $c,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToIssue\ConnectedAccountErrors::from_json(
+                        $c,
+                    ),
+                    $json->connected_account_errors ?? [],
+                ),
+                connected_account_id: $json->connected_account_id ?? null,
+                connected_account_warnings: array_map(
+                    fn(
+                        $c,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToIssue\ConnectedAccountWarnings::from_json(
+                        $c,
+                    ),
+                    $json->connected_account_warnings ?? [],
+                ),
+                created_at: $json->created_at ?? null,
+                device_errors: array_map(
+                    fn(
+                        $d,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToIssue\DeviceErrors::from_json(
+                        $d,
+                    ),
+                    $json->device_errors ?? [],
+                ),
+                device_id: $json->device_id ?? null,
+                device_warnings: array_map(
+                    fn(
+                        $d,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToIssue\DeviceWarnings::from_json(
+                        $d,
+                    ),
+                    $json->device_warnings ?? [],
+                ),
+                event_description: $json->event_description ?? null,
+                event_id: $json->event_id ?? null,
+                event_type: $json->event_type ?? null,
+                occurred_at: $json->occurred_at ?? null,
+                workspace_id: $json->workspace_id ?? null,
+                connected_account_custom_metadata: $json->connected_account_custom_metadata ??
+                    null,
+                device_custom_metadata: $json->device_custom_metadata ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Errors associated with the access code.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToIssue\AccessCodeErrors>
+             */
+            public array $access_code_errors,
+            /**
+             * ID of the affected access code.
+             */
+            public string|null $access_code_id,
+            /**
+             * Warnings associated with the access code.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToIssue\AccessCodeWarnings>
+             */
+            public array $access_code_warnings,
+            /**
+             * Errors associated with the connected account.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToIssue\ConnectedAccountErrors>
+             */
+            public array $connected_account_errors,
+            /**
+             * ID of the connected account associated with the affected access code.
+             */
+            public string|null $connected_account_id,
+            /**
+             * Warnings associated with the connected account.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToIssue\ConnectedAccountWarnings>
+             */
+            public array $connected_account_warnings,
+            /**
+             * Date and time at which the event was created.
+             */
+            string|null $created_at,
+            /**
+             * Errors associated with the device.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToIssue\DeviceErrors>
+             */
+            public array $device_errors,
+            /**
+             * ID of the device associated with the affected access code.
+             */
+            public string|null $device_id,
+            /**
+             * Warnings associated with the device.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToIssue\DeviceWarnings>
+             */
+            public array $device_warnings,
+            /**
+             * Human-readable description of the event. Persisted when the event is created (so the creating code, including a provider, can supply a tailored description) and otherwise derived from the event.
+             */
+            string|null $event_description,
+            /**
+             * ID of the event.
+             */
+            string|null $event_id,
+            /**
+             * @var value-of<\Seam\Resources\Event\EventType>|string|null
+             */
+            string|null $event_type,
+            /**
+             * Date and time at which the event occurred.
+             */
+            string|null $occurred_at,
+            /**
+             * ID of the workspace associated with the event.
+             */
+            string|null $workspace_id,
+            /**
+             * Custom metadata of the connected account, present when connected_account_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $connected_account_custom_metadata = null,
+            /**
+             * Custom metadata of the device, present when device_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $device_custom_metadata = null,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                event_description: $event_description,
+                event_id: $event_id,
+                event_type: $event_type,
+                occurred_at: $occurred_at,
+                workspace_id: $workspace_id,
+            );
+        }
+    }
+
+    /**
+     * Seam was unable to apply this [access code](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes)'s requested update to the device, so the code on the device does not match its requested state. Seam keeps retrying, and the accompanying `failed_to_update` error clears automatically once the update is applied.
+     */
+    final class AccessCodeFailedToUpdate extends \Seam\Resources\Event
+    {
+        public static function from_json(
+            mixed $json,
+        ): AccessCodeFailedToUpdate|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                access_code_errors: array_map(
+                    fn(
+                        $a,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToUpdate\AccessCodeErrors::from_json(
+                        $a,
+                    ),
+                    $json->access_code_errors ?? [],
+                ),
+                access_code_id: $json->access_code_id ?? null,
+                access_code_warnings: array_map(
+                    fn(
+                        $a,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToUpdate\AccessCodeWarnings::from_json(
+                        $a,
+                    ),
+                    $json->access_code_warnings ?? [],
+                ),
+                connected_account_errors: array_map(
+                    fn(
+                        $c,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToUpdate\ConnectedAccountErrors::from_json(
+                        $c,
+                    ),
+                    $json->connected_account_errors ?? [],
+                ),
+                connected_account_id: $json->connected_account_id ?? null,
+                connected_account_warnings: array_map(
+                    fn(
+                        $c,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToUpdate\ConnectedAccountWarnings::from_json(
+                        $c,
+                    ),
+                    $json->connected_account_warnings ?? [],
+                ),
+                created_at: $json->created_at ?? null,
+                device_errors: array_map(
+                    fn(
+                        $d,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToUpdate\DeviceErrors::from_json(
+                        $d,
+                    ),
+                    $json->device_errors ?? [],
+                ),
+                device_id: $json->device_id ?? null,
+                device_warnings: array_map(
+                    fn(
+                        $d,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToUpdate\DeviceWarnings::from_json(
+                        $d,
+                    ),
+                    $json->device_warnings ?? [],
+                ),
+                event_description: $json->event_description ?? null,
+                event_id: $json->event_id ?? null,
+                event_type: $json->event_type ?? null,
+                occurred_at: $json->occurred_at ?? null,
+                workspace_id: $json->workspace_id ?? null,
+                connected_account_custom_metadata: $json->connected_account_custom_metadata ??
+                    null,
+                device_custom_metadata: $json->device_custom_metadata ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Errors associated with the access code.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToUpdate\AccessCodeErrors>
+             */
+            public array $access_code_errors,
+            /**
+             * ID of the affected access code.
+             */
+            public string|null $access_code_id,
+            /**
+             * Warnings associated with the access code.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToUpdate\AccessCodeWarnings>
+             */
+            public array $access_code_warnings,
+            /**
+             * Errors associated with the connected account.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToUpdate\ConnectedAccountErrors>
+             */
+            public array $connected_account_errors,
+            /**
+             * ID of the connected account associated with the affected access code.
+             */
+            public string|null $connected_account_id,
+            /**
+             * Warnings associated with the connected account.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToUpdate\ConnectedAccountWarnings>
+             */
+            public array $connected_account_warnings,
+            /**
+             * Date and time at which the event was created.
+             */
+            string|null $created_at,
+            /**
+             * Errors associated with the device.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToUpdate\DeviceErrors>
+             */
+            public array $device_errors,
+            /**
+             * ID of the device associated with the affected access code.
+             */
+            public string|null $device_id,
+            /**
+             * Warnings associated with the device.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToUpdate\DeviceWarnings>
+             */
+            public array $device_warnings,
+            /**
+             * Human-readable description of the event. Persisted when the event is created (so the creating code, including a provider, can supply a tailored description) and otherwise derived from the event.
+             */
+            string|null $event_description,
+            /**
+             * ID of the event.
+             */
+            string|null $event_id,
+            /**
+             * @var value-of<\Seam\Resources\Event\EventType>|string|null
+             */
+            string|null $event_type,
+            /**
+             * Date and time at which the event occurred.
+             */
+            string|null $occurred_at,
+            /**
+             * ID of the workspace associated with the event.
+             */
+            string|null $workspace_id,
+            /**
+             * Custom metadata of the connected account, present when connected_account_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $connected_account_custom_metadata = null,
+            /**
+             * Custom metadata of the device, present when device_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $device_custom_metadata = null,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                event_description: $event_description,
+                event_id: $event_id,
+                event_type: $event_type,
+                occurred_at: $occurred_at,
+                workspace_id: $workspace_id,
+            );
+        }
+    }
+
+    /**
+     * Seam was unable to revert changes made outside Seam to an [access code](https://www.seam.co/docs/low-level-apis/smart-locks/access-codes) that does not allow external modifications, so the code on the device does not match its requested state. Seam keeps retrying, and the accompanying `failed_to_revert_external_modifications` error clears automatically once the device matches.
+     */
+    final class AccessCodeFailedToRevertExternalModifications extends
+        \Seam\Resources\Event
+    {
+        public static function from_json(
+            mixed $json,
+        ): AccessCodeFailedToRevertExternalModifications|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                access_code_errors: array_map(
+                    fn(
+                        $a,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\AccessCodeErrors::from_json(
+                        $a,
+                    ),
+                    $json->access_code_errors ?? [],
+                ),
+                access_code_id: $json->access_code_id ?? null,
+                access_code_warnings: array_map(
+                    fn(
+                        $a,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\AccessCodeWarnings::from_json(
+                        $a,
+                    ),
+                    $json->access_code_warnings ?? [],
+                ),
+                connected_account_errors: array_map(
+                    fn(
+                        $c,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\ConnectedAccountErrors::from_json(
+                        $c,
+                    ),
+                    $json->connected_account_errors ?? [],
+                ),
+                connected_account_id: $json->connected_account_id ?? null,
+                connected_account_warnings: array_map(
+                    fn(
+                        $c,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\ConnectedAccountWarnings::from_json(
+                        $c,
+                    ),
+                    $json->connected_account_warnings ?? [],
+                ),
+                created_at: $json->created_at ?? null,
+                device_errors: array_map(
+                    fn(
+                        $d,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\DeviceErrors::from_json(
+                        $d,
+                    ),
+                    $json->device_errors ?? [],
+                ),
+                device_id: $json->device_id ?? null,
+                device_warnings: array_map(
+                    fn(
+                        $d,
+                    ) => \Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\DeviceWarnings::from_json(
+                        $d,
+                    ),
+                    $json->device_warnings ?? [],
+                ),
+                event_description: $json->event_description ?? null,
+                event_id: $json->event_id ?? null,
+                event_type: $json->event_type ?? null,
+                occurred_at: $json->occurred_at ?? null,
+                workspace_id: $json->workspace_id ?? null,
+                connected_account_custom_metadata: $json->connected_account_custom_metadata ??
+                    null,
+                device_custom_metadata: $json->device_custom_metadata ?? null,
+                is_access_code_deactivated_externally: $json->is_access_code_deactivated_externally ??
+                    null,
+                is_access_code_deleted_externally: $json->is_access_code_deleted_externally ??
+                    null,
+                modified_from: isset($json->modified_from)
+                    ? \Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\ModifiedFrom::from_json(
+                        $json->modified_from,
+                    )
+                    : null,
+                modified_to: isset($json->modified_to)
+                    ? \Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\ModifiedTo::from_json(
+                        $json->modified_to,
+                    )
+                    : null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Errors associated with the access code.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\AccessCodeErrors>
+             */
+            public array $access_code_errors,
+            /**
+             * ID of the affected access code.
+             */
+            public string|null $access_code_id,
+            /**
+             * Warnings associated with the access code.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\AccessCodeWarnings>
+             */
+            public array $access_code_warnings,
+            /**
+             * Errors associated with the connected account.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\ConnectedAccountErrors>
+             */
+            public array $connected_account_errors,
+            /**
+             * ID of the connected account associated with the affected access code.
+             */
+            public string|null $connected_account_id,
+            /**
+             * Warnings associated with the connected account.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\ConnectedAccountWarnings>
+             */
+            public array $connected_account_warnings,
+            /**
+             * Date and time at which the event was created.
+             */
+            string|null $created_at,
+            /**
+             * Errors associated with the device.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\DeviceErrors>
+             */
+            public array $device_errors,
+            /**
+             * ID of the device associated with the affected access code.
+             */
+            public string|null $device_id,
+            /**
+             * Warnings associated with the device.
+             *
+             * @var list<\Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\DeviceWarnings>
+             */
+            public array $device_warnings,
+            /**
+             * Human-readable description of the event. Persisted when the event is created (so the creating code, including a provider, can supply a tailored description) and otherwise derived from the event.
+             */
+            string|null $event_description,
+            /**
+             * ID of the event.
+             */
+            string|null $event_id,
+            /**
+             * @var value-of<\Seam\Resources\Event\EventType>|string|null
+             */
+            string|null $event_type,
+            /**
+             * Date and time at which the event occurred.
+             */
+            string|null $occurred_at,
+            /**
+             * ID of the workspace associated with the event.
+             */
+            string|null $workspace_id,
+            /**
+             * Custom metadata of the connected account, present when connected_account_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $connected_account_custom_metadata = null,
+            /**
+             * Custom metadata of the device, present when device_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $device_custom_metadata = null,
+            /**
+             * Indicates whether the access code was deactivated outside Seam. The code is still on the device but was disabled or suspended.
+             */
+            public bool|null $is_access_code_deactivated_externally = null,
+            /**
+             * Indicates whether the access code was removed from the device outside Seam.
+             */
+            public bool|null $is_access_code_deleted_externally = null,
+            /**
+             * Values Seam set for the properties that were changed outside Seam. These are the values that should be on the device.
+             */
+            public \Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\ModifiedFrom|null $modified_from = null,
+            /**
+             * Values found on the device for the properties that were changed outside Seam.
+             */
+            public \Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications\ModifiedTo|null $modified_to = null,
         ) {
             parent::__construct(
                 created_at: $created_at,
@@ -10860,11 +11689,11 @@ namespace Seam\Resources\Event {
                 connected_account_custom_metadata: $json->connected_account_custom_metadata ??
                     null,
                 customer_key: $json->customer_key ?? null,
+                detected_objects: $json->detected_objects ?? null,
                 device_custom_metadata: $json->device_custom_metadata ?? null,
                 image_url: $json->image_url ?? null,
                 is_motion_detected: $json->is_motion_detected ?? null,
                 media_ids: $json->media_ids ?? null,
-                motion_sub_type: $json->motion_sub_type ?? null,
                 video_url: $json->video_url ?? null,
             );
         }
@@ -10913,6 +11742,12 @@ namespace Seam\Resources\Event {
              */
             public string|null $customer_key = null,
             /**
+             * Unique objects detected by the camera. Omitted when no recognized object type was detected.
+             *
+             * @var list<string>|null
+             */
+            public array|null $detected_objects = null,
+            /**
              * Custom metadata of the device, present when device_id is provided.
              *
              * @var array<string, string|bool>|\stdClass|null
@@ -10932,12 +11767,6 @@ namespace Seam\Resources\Event {
              * @var list<string>|null
              */
             public array|null $media_ids = null,
-            /**
-             * Sub-type of motion detected, if available.
-             *
-             * @var value-of<\Seam\Resources\Event\CameraActivated\MotionSubType>|string|null
-             */
-            public string|null $motion_sub_type = null,
             /**
              * URL to a short video clip captured at the time of activation.
              */
@@ -11384,6 +12213,11 @@ namespace Seam\Resources\Event {
         case ACCESS_CODE_REMOVED_FROM_DEVICE = "access_code.removed_from_device";
         case ACCESS_CODE_DELAY_IN_SETTING_ON_DEVICE = "access_code.delay_in_setting_on_device";
         case ACCESS_CODE_FAILED_TO_SET_ON_DEVICE = "access_code.failed_to_set_on_device";
+        case ACCESS_CODE_ISSUED = "access_code.issued";
+        case ACCESS_CODE_DELAY_IN_ISSUING = "access_code.delay_in_issuing";
+        case ACCESS_CODE_FAILED_TO_ISSUE = "access_code.failed_to_issue";
+        case ACCESS_CODE_FAILED_TO_UPDATE = "access_code.failed_to_update";
+        case ACCESS_CODE_FAILED_TO_REVERT_EXTERNAL_MODIFICATIONS = "access_code.failed_to_revert_external_modifications";
         case ACCESS_CODE_FAILED_TO_DELETE = "access_code.failed_to_delete";
         case ACCESS_CODE_DELETED = "access_code.deleted";
         case ACCESS_CODE_DELAY_IN_REMOVING_FROM_DEVICE = "access_code.delay_in_removing_from_device";
@@ -12124,6 +12958,880 @@ namespace Seam\Resources\Event\AccessCodeFailedToSetOnDevice {
              * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
              */
             public string|null $warning_code,
+        ) {}
+    }
+}
+
+namespace Seam\Resources\Event\AccessCodeDelayInIssuing {
+    /**
+     * Errors associated with the access code.
+     */
+    class AccessCodeErrors
+    {
+        public static function from_json(mixed $json): AccessCodeErrors|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+        ) {}
+    }
+
+    /**
+     * Warnings associated with the access code.
+     */
+    class AccessCodeWarnings
+    {
+        public static function from_json(mixed $json): AccessCodeWarnings|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            public string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $warning_code,
+        ) {}
+    }
+
+    /**
+     * Errors associated with the connected account.
+     */
+    class ConnectedAccountErrors
+    {
+        public static function from_json(
+            mixed $json,
+        ): ConnectedAccountErrors|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+        ) {}
+    }
+
+    /**
+     * Warnings associated with the connected account.
+     */
+    class ConnectedAccountWarnings
+    {
+        public static function from_json(
+            mixed $json,
+        ): ConnectedAccountWarnings|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            public string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $warning_code,
+        ) {}
+    }
+
+    /**
+     * Errors associated with the device.
+     */
+    class DeviceErrors
+    {
+        public static function from_json(mixed $json): DeviceErrors|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+        ) {}
+    }
+
+    /**
+     * Warnings associated with the device.
+     */
+    class DeviceWarnings
+    {
+        public static function from_json(mixed $json): DeviceWarnings|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            public string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $warning_code,
+        ) {}
+    }
+}
+
+namespace Seam\Resources\Event\AccessCodeFailedToIssue {
+    /**
+     * Errors associated with the access code.
+     */
+    class AccessCodeErrors
+    {
+        public static function from_json(mixed $json): AccessCodeErrors|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+        ) {}
+    }
+
+    /**
+     * Warnings associated with the access code.
+     */
+    class AccessCodeWarnings
+    {
+        public static function from_json(mixed $json): AccessCodeWarnings|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            public string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $warning_code,
+        ) {}
+    }
+
+    /**
+     * Errors associated with the connected account.
+     */
+    class ConnectedAccountErrors
+    {
+        public static function from_json(
+            mixed $json,
+        ): ConnectedAccountErrors|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+        ) {}
+    }
+
+    /**
+     * Warnings associated with the connected account.
+     */
+    class ConnectedAccountWarnings
+    {
+        public static function from_json(
+            mixed $json,
+        ): ConnectedAccountWarnings|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            public string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $warning_code,
+        ) {}
+    }
+
+    /**
+     * Errors associated with the device.
+     */
+    class DeviceErrors
+    {
+        public static function from_json(mixed $json): DeviceErrors|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+        ) {}
+    }
+
+    /**
+     * Warnings associated with the device.
+     */
+    class DeviceWarnings
+    {
+        public static function from_json(mixed $json): DeviceWarnings|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            public string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $warning_code,
+        ) {}
+    }
+}
+
+namespace Seam\Resources\Event\AccessCodeFailedToUpdate {
+    /**
+     * Errors associated with the access code.
+     */
+    class AccessCodeErrors
+    {
+        public static function from_json(mixed $json): AccessCodeErrors|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+        ) {}
+    }
+
+    /**
+     * Warnings associated with the access code.
+     */
+    class AccessCodeWarnings
+    {
+        public static function from_json(mixed $json): AccessCodeWarnings|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            public string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $warning_code,
+        ) {}
+    }
+
+    /**
+     * Errors associated with the connected account.
+     */
+    class ConnectedAccountErrors
+    {
+        public static function from_json(
+            mixed $json,
+        ): ConnectedAccountErrors|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+        ) {}
+    }
+
+    /**
+     * Warnings associated with the connected account.
+     */
+    class ConnectedAccountWarnings
+    {
+        public static function from_json(
+            mixed $json,
+        ): ConnectedAccountWarnings|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            public string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $warning_code,
+        ) {}
+    }
+
+    /**
+     * Errors associated with the device.
+     */
+    class DeviceErrors
+    {
+        public static function from_json(mixed $json): DeviceErrors|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+        ) {}
+    }
+
+    /**
+     * Warnings associated with the device.
+     */
+    class DeviceWarnings
+    {
+        public static function from_json(mixed $json): DeviceWarnings|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            public string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $warning_code,
+        ) {}
+    }
+}
+
+namespace Seam\Resources\Event\AccessCodeFailedToRevertExternalModifications {
+    /**
+     * Errors associated with the access code.
+     */
+    class AccessCodeErrors
+    {
+        public static function from_json(mixed $json): AccessCodeErrors|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+        ) {}
+    }
+
+    /**
+     * Warnings associated with the access code.
+     */
+    class AccessCodeWarnings
+    {
+        public static function from_json(mixed $json): AccessCodeWarnings|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            public string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $warning_code,
+        ) {}
+    }
+
+    /**
+     * Errors associated with the connected account.
+     */
+    class ConnectedAccountErrors
+    {
+        public static function from_json(
+            mixed $json,
+        ): ConnectedAccountErrors|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+        ) {}
+    }
+
+    /**
+     * Warnings associated with the connected account.
+     */
+    class ConnectedAccountWarnings
+    {
+        public static function from_json(
+            mixed $json,
+        ): ConnectedAccountWarnings|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            public string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $warning_code,
+        ) {}
+    }
+
+    /**
+     * Errors associated with the device.
+     */
+    class DeviceErrors
+    {
+        public static function from_json(mixed $json): DeviceErrors|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                error_code: $json->error_code ?? null,
+                message: $json->message ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the error.
+             */
+            public string|null $created_at,
+            /**
+             * Unique identifier of the type of error. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $error_code,
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+        ) {}
+    }
+
+    /**
+     * Warnings associated with the device.
+     */
+    class DeviceWarnings
+    {
+        public static function from_json(mixed $json): DeviceWarnings|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            public string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             */
+            public string|null $warning_code,
+        ) {}
+    }
+
+    /**
+     * Values Seam set for the properties that were changed outside Seam. These are the values that should be on the device.
+     */
+    class ModifiedFrom
+    {
+        public static function from_json(mixed $json): ModifiedFrom|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                code: $json->code ?? null,
+                ends_at: $json->ends_at ?? null,
+                starts_at: $json->starts_at ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * PIN code.
+             */
+            public string|null $code = null,
+            /**
+             * End time.
+             */
+            public string|null $ends_at = null,
+            /**
+             * Start time.
+             */
+            public string|null $starts_at = null,
+        ) {}
+    }
+
+    /**
+     * Values found on the device for the properties that were changed outside Seam.
+     */
+    class ModifiedTo
+    {
+        public static function from_json(mixed $json): ModifiedTo|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                code: $json->code ?? null,
+                ends_at: $json->ends_at ?? null,
+                starts_at: $json->starts_at ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * PIN code.
+             */
+            public string|null $code = null,
+            /**
+             * End time.
+             */
+            public string|null $ends_at = null,
+            /**
+             * Start time.
+             */
+            public string|null $starts_at = null,
         ) {}
     }
 }
@@ -14236,15 +15944,5 @@ namespace Seam\Resources\Event\ThermostatScheduleClimatePresetActivationMayFail 
              */
             public string|null $warning_code,
         ) {}
-    }
-}
-
-namespace Seam\Resources\Event\CameraActivated {
-    enum MotionSubType: string
-    {
-        case HUMAN = "human";
-        case VEHICLE = "vehicle";
-        case PACKAGE = "package";
-        case OTHER = "other";
     }
 }

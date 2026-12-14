@@ -35,7 +35,7 @@ class ConnectWebviewsClient
      * See also: [Connect Webview Process](https://www.seam.co/docs/core-concepts/connect-webviews/connect-webview-process).
      *
      * @param list<string> $accepted_capabilities List of accepted device capabilities that restrict the types of devices that can be connected through the Connect Webview. If not provided, defaults will be determined based on the accepted providers.
-     * @param list<string> $accepted_providers Accepted device provider keys as an alternative to `provider_category`. Use this parameter to specify accepted providers explicitly. See [Customize the Brands to Display in Your Connect Webviews](https://www.seam.co/docs/core-concepts/connect-webviews/customizing-connect-webviews#customize-the-brands-to-display-in-your-connect-webviews). To list all provider keys, use [`/devices/list_device_providers`](https://www.seam.co/docs/api/devices/list_device_providers) with no filters.
+     * @param list<string> $accepted_providers Accepted device provider keys as an alternative to `provider_category`. Use this parameter to specify accepted providers explicitly. To list all provider keys, use [`/devices/list_device_providers`](https://www.seam.co/docs/api/devices/list_device_providers) with no filters.
      * @param bool $automatically_manage_new_devices Indicates whether newly-added devices should appear as [managed devices](https://www.seam.co/docs/core-concepts/devices/managed-and-unmanaged-devices). See also: [Customize the Behavior Settings of Your Connect Webviews](https://www.seam.co/docs/core-concepts/connect-webviews/customizing-connect-webviews#customize-the-behavior-settings-of-your-connect-webviews).
      * @param array<string, string|bool>|\stdClass $custom_metadata Custom metadata that you want to associate with the Connect Webview. Supports up to 50 JSON key:value pairs, with key names up to 40 characters long that cannot contain a period (.). [Adding custom metadata to a Connect Webview](https://www.seam.co/docs/core-concepts/connect-webviews/attaching-custom-data-to-the-connect-webview) enables you to store custom information, like customer details or internal IDs from your application. The custom metadata is then transferred to any [connected accounts](https://www.seam.co/docs/core-concepts/connected-accounts) that were connected using the Connect Webview, making it easy to find and filter these resources in your [workspace](https://www.seam.co/docs/core-concepts/workspaces). You can also [filter Connect Webviews by custom metadata](https://www.seam.co/docs/core-concepts/connect-webviews/filtering-connect-webviews-by-custom-metadata). Set a key to `null` or to an empty string to remove that key from the custom metadata.
      * @param string $custom_redirect_failure_url Alternative URL that you want to redirect the user to on an error. If you do not set this parameter, the Connect Webview falls back to the `custom_redirect_url`.
@@ -207,6 +207,44 @@ class ConnectWebviewsClient
         return array_map(
             fn($r) => ConnectWebview::from_json($r),
             Body::read_list($res, "connect_webviews", "/connect_webviews/list"),
+        );
+    }
+
+    /**
+     * Creates a new [Connect Webview](https://www.seam.co/docs/core-concepts/connect-webviews) that lets a user sign in again to the provider of an existing [connected account](https://www.seam.co/docs/core-concepts/connected-accounts), for example after the account was disconnected.
+     *
+     * The Connect Webview opens directly on the connected account's provider and is associated with the connected account's customer. When the user signs in to the same provider account, Seam reconnects the existing connected account instead of creating a new one.
+     *
+     * @param string $connected_account_id ID of the connected account that you want to reconnect.
+     * @param string $custom_redirect_failure_url Alternative URL that you want to redirect the user to on an error. If you do not set this parameter, the Connect Webview falls back to the `custom_redirect_url`.
+     * @param string $custom_redirect_url URL that you want to redirect the user to after the provider login is complete.
+     * @return ConnectWebview OK
+     */
+    public function reconnect(
+        string $connected_account_id,
+        ?string $custom_redirect_failure_url = null,
+        ?string $custom_redirect_url = null,
+    ): ConnectWebview {
+        $request_payload = [];
+
+        $request_payload["connected_account_id"] = $connected_account_id;
+        if ($custom_redirect_failure_url !== null) {
+            $request_payload[
+                "custom_redirect_failure_url"
+            ] = $custom_redirect_failure_url;
+        }
+        if ($custom_redirect_url !== null) {
+            $request_payload["custom_redirect_url"] = $custom_redirect_url;
+        }
+
+        $res = Body::decode(
+            $this->client->request("POST", "/connect_webviews/reconnect", [
+                "json" => (object) $request_payload,
+            ]),
+        );
+
+        return ConnectWebview::from_json(
+            Body::read($res, "connect_webview", "/connect_webviews/reconnect"),
         );
     }
 }
