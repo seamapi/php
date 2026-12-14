@@ -33,6 +33,7 @@ class AccessGrantsClient
      * @param list<array<string, mixed>|\stdClass> $requested_access_methods
      * @param string $access_grant_key Unique key for the access grant within the workspace.
      * @param list<string> $acs_entrance_ids Set of IDs of the [entrances](https://www.seam.co/docs/api/acs/systems/list) to which access is being granted.
+     * @param string $customer_key Customer key of the customer that owns the new Access Grant. The spaces, devices, and entrances must belong to this customer or to no customer. Not allowed with a client session that already belongs to a customer.
      * @param string $customization_profile_id ID of the customization profile to apply to the Access Grant and its access methods.
      * @param list<string> $device_ids Set of IDs of the [devices](https://www.seam.co/docs/api/devices/list) to which access is being granted.
      * @param string|NullValue $ends_at Date and time at which the validity of the new grant ends, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Must be a time in the future and after `starts_at`.
@@ -50,6 +51,7 @@ class AccessGrantsClient
         array $requested_access_methods,
         ?string $access_grant_key = null,
         ?array $acs_entrance_ids = null,
+        ?string $customer_key = null,
         ?string $customization_profile_id = null,
         ?array $device_ids = null,
         string|NullValue|null $ends_at = null,
@@ -72,6 +74,9 @@ class AccessGrantsClient
         }
         if ($acs_entrance_ids !== null) {
             $request_payload["acs_entrance_ids"] = $acs_entrance_ids;
+        }
+        if ($customer_key !== null) {
+            $request_payload["customer_key"] = $customer_key;
         }
         if ($customization_profile_id !== null) {
             $request_payload[

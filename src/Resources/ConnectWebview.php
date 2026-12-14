@@ -10,7 +10,7 @@ namespace Seam\Resources {
      *
      * To enable a user to connect their device or system account to Seam through your app, first create a `connect_webview`. Once created, this `connect_webview` includes a URL that you can use to open an [iframe](https://www.w3schools.com/html/html_iframe.asp) or new window containing the Connect Webview for your user.
      *
-     * When you create a Connect Webview, specify the desired provider category key in the `provider_category` parameter. Alternately, to specify a list of providers explicitly, use the `accepted_providers` parameter with a list of device provider keys.
+     * When you create a Connect Webview, specify the desired provider category key in the `provider_category` parameter.
      *
      * To list all providers within a category, use `/devices/list_device_providers` with the desired `provider_category` filter. To list all provider keys, use `/devices/list_device_providers` with no filters.
      */
@@ -55,9 +55,10 @@ namespace Seam\Resources {
              */
             public array|null $accepted_capabilities,
             /**
-             * List of accepted [provider keys](https://www.seam.co/docs/core-concepts/connect-webviews/customizing-connect-webviews#customize-the-brands-to-display-in-your-connect-webviews).
+             * List of accepted provider keys.
              *
              * @var list<string>|null
+             * @deprecated Will be removed. Use `provider_category` to choose which providers the Connect Webview shows.
              */
             public array|null $accepted_providers,
             /**
@@ -102,6 +103,7 @@ namespace Seam\Resources {
              * Device selection mode of the Connect Webview. Supported values: `none`, `single`, `multiple`.
              *
              * @var value-of<\Seam\Resources\ConnectWebview\DeviceSelectionMode>|string|null
+             * @deprecated Has no effect. Will be removed.
              */
             public string|null $device_selection_mode,
             /**

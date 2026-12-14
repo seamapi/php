@@ -251,6 +251,7 @@ namespace Seam\Resources\DeviceProvider {
         case JANDY_IAQUALINK = "jandy_iaqualink";
         case PENTAIR_INTELLICENTER = "pentair_intellicenter";
         case HIKVISION = "hikvision";
+        case HIKVISION_CAMERA = "hikvision_camera";
         case TUYA = "tuya";
     }
 }

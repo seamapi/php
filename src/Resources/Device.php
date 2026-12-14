@@ -825,6 +825,13 @@ namespace Seam\Resources\Device {
                     : null,
                 has_direct_power: $json->has_direct_power ?? null,
                 has_native_entry_events: $json->has_native_entry_events ?? null,
+                hikvision_camera_metadata: isset(
+                    $json->hikvision_camera_metadata,
+                )
+                    ? \Seam\Resources\Device\Properties\HikvisionCameraMetadata::from_json(
+                        $json->hikvision_camera_metadata,
+                    )
+                    : null,
                 honeywell_resideo_metadata: isset(
                     $json->honeywell_resideo_metadata,
                 )
@@ -1264,6 +1271,10 @@ namespace Seam\Resources\Device {
              * Indicates whether the device supports native entry events.
              */
             public bool|null $has_native_entry_events = null,
+            /**
+             * Metadata for a Hikvision camera.
+             */
+            public \Seam\Resources\Device\Properties\HikvisionCameraMetadata|null $hikvision_camera_metadata = null,
             /**
              * Metadata for a Honeywell Resideo device.
              */
@@ -1782,6 +1793,7 @@ namespace Seam\Resources\Device {
         case TAPO_CAMERA = "tapo_camera";
         case ARLO_CAMERA = "arlo_camera";
         case REOLINK_CAMERA = "reolink_camera";
+        case HIKVISION_CAMERA = "hikvision_camera";
         case UNIFI_PROTECT_CAMERA = "unifi_protect_camera";
         case SONOS_SPEAKER = "sonos_speaker";
         case ALERTIFY_SENSOR = "alertify_sensor";
@@ -3379,6 +3391,40 @@ namespace Seam\Resources\Device\Properties {
              * Door name for a Genie device.
              */
             public string|null $door_name = null,
+        ) {}
+    }
+
+    /**
+     * Metadata for a Hikvision camera.
+     */
+    class HikvisionCameraMetadata
+    {
+        public static function from_json(
+            mixed $json,
+        ): HikvisionCameraMetadata|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                device_name: $json->device_name ?? null,
+                firmware_version: $json->firmware_version ?? null,
+                model: $json->model ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Device name configured on the camera.
+             */
+            public string|null $device_name = null,
+            /**
+             * Firmware version reported by the camera.
+             */
+            public string|null $firmware_version = null,
+            /**
+             * Model reported by the Hikvision camera.
+             */
+            public string|null $model = null,
         ) {}
     }
 

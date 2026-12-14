@@ -30,7 +30,7 @@ class AccessMethodsClient
     }
 
     /**
-     * Assigns a pre-registered card credential, identified by `card_number`, to a card-mode access method. Use this endpoint for access systems that use pre-registered cards, where a physical card must be associated with an access method before it can be used for access. Assigning a card credential also triggers issuance of the access method.
+     * Assigns a card, identified by `card_number`, to a card-mode access method. On access systems that use pre-registered cards, the card must already be registered on the access system. On access systems that accept any card number, Seam records the number on the access system for the access method's card. Assigning a card credential also triggers issuance of the access method.
      *
      * @param string $access_method_id ID of the `access_method` to assign the credential to.
      * @param string $card_number Card number of the credential to assign.
