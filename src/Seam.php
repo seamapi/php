@@ -19,6 +19,7 @@ use Seam\Routes\LocksClient;
 use Seam\Routes\MediaClient;
 use Seam\Routes\NoiseSensorsClient;
 use Seam\Routes\PhonesClient;
+use Seam\Routes\PoolsClient;
 use Seam\Routes\SpacesClient;
 use Seam\Routes\ThermostatsClient;
 use Seam\Routes\UserIdentitiesClient;
@@ -59,6 +60,7 @@ class Seam
     public MediaClient $media;
     public NoiseSensorsClient $noise_sensors;
     public PhonesClient $phones;
+    public PoolsClient $pools;
     public SpacesClient $spaces;
     public ThermostatsClient $thermostats;
     public UserIdentitiesClient $user_identities;
@@ -175,6 +177,7 @@ class Seam
             $this->defaults,
         );
         $this->phones = new PhonesClient($this->client, $this->defaults);
+        $this->pools = new PoolsClient($this->client, $this->defaults);
         $this->spaces = new SpacesClient($this->client, $this->defaults);
         $this->thermostats = new ThermostatsClient(
             $this->client,
