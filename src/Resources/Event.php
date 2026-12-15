@@ -428,6 +428,14 @@ namespace Seam\Resources {
                     => \Seam\Resources\Event\ThermostatTemperatureChanged::from_json(
                     $json,
                 ),
+                \Seam\Resources\Event\EventType::POOL_TEMPERATURE_REACHED_SET_POINT
+                    => \Seam\Resources\Event\PoolTemperatureReachedSetPoint::from_json(
+                    $json,
+                ),
+                \Seam\Resources\Event\EventType::POOL_MANUALLY_ADJUSTED
+                    => \Seam\Resources\Event\PoolManuallyAdjusted::from_json(
+                    $json,
+                ),
                 \Seam\Resources\Event\EventType::DEVICE_NAME_CHANGED
                     => \Seam\Resources\Event\DeviceNameChanged::from_json(
                     $json,
@@ -11576,6 +11584,222 @@ namespace Seam\Resources\Event {
     }
 
     /**
+     * A heated pool or spa reached its heating set point: heating is on and the water temperature is within 1 °C of the set point or above it. Fires once per heating set point. It fires again only after heating is turned off and on again, or the heating set point changes.
+     */
+    final class PoolTemperatureReachedSetPoint extends \Seam\Resources\Event
+    {
+        public static function from_json(
+            mixed $json,
+        ): PoolTemperatureReachedSetPoint|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                connected_account_id: $json->connected_account_id ?? null,
+                created_at: $json->created_at ?? null,
+                desired_temperature_celsius: $json->desired_temperature_celsius ??
+                    null,
+                desired_temperature_fahrenheit: $json->desired_temperature_fahrenheit ??
+                    null,
+                device_id: $json->device_id ?? null,
+                event_description: $json->event_description ?? null,
+                event_id: $json->event_id ?? null,
+                event_type: $json->event_type ?? null,
+                occurred_at: $json->occurred_at ?? null,
+                temperature_celsius: $json->temperature_celsius ?? null,
+                temperature_fahrenheit: $json->temperature_fahrenheit ?? null,
+                workspace_id: $json->workspace_id ?? null,
+                connected_account_custom_metadata: $json->connected_account_custom_metadata ??
+                    null,
+                customer_key: $json->customer_key ?? null,
+                device_custom_metadata: $json->device_custom_metadata ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the connected account associated with the event.
+             */
+            public string|null $connected_account_id,
+            /**
+             * Date and time at which the event was created.
+             */
+            string|null $created_at,
+            /**
+             * Desired water temperature, in °C, defined by the heating set point of the affected pool or spa.
+             */
+            public float|null $desired_temperature_celsius,
+            /**
+             * Desired water temperature, in °F, defined by the heating set point of the affected pool or spa.
+             */
+            public float|null $desired_temperature_fahrenheit,
+            /**
+             * ID of the affected device.
+             */
+            public string|null $device_id,
+            /**
+             * Human-readable description of the event. Persisted when the event is created (so the creating code, including a provider, can supply a tailored description) and otherwise derived from the event.
+             */
+            string|null $event_description,
+            /**
+             * ID of the event.
+             */
+            string|null $event_id,
+            /**
+             * @var value-of<\Seam\Resources\Event\EventType>|string|null
+             */
+            string|null $event_type,
+            /**
+             * Date and time at which the event occurred.
+             */
+            string|null $occurred_at,
+            /**
+             * Water temperature, in °C, reported by the affected pool or spa.
+             */
+            public float|null $temperature_celsius,
+            /**
+             * Water temperature, in °F, reported by the affected pool or spa.
+             */
+            public float|null $temperature_fahrenheit,
+            /**
+             * ID of the workspace associated with the event.
+             */
+            string|null $workspace_id,
+            /**
+             * Custom metadata of the connected account, present when connected_account_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $connected_account_custom_metadata = null,
+            /**
+             * The customer key associated with the device, if any.
+             */
+            public string|null $customer_key = null,
+            /**
+             * Custom metadata of the device, present when device_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $device_custom_metadata = null,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                event_description: $event_description,
+                event_id: $event_id,
+                event_type: $event_type,
+                occurred_at: $occurred_at,
+                workspace_id: $workspace_id,
+            );
+        }
+    }
+
+    /**
+     * The heating mode or heating set point of a pool or spa was changed outside Seam, such as in the manufacturer's app or at the controller. Changes made through `/pools/heat`, `/pools/turn_off`, or a reservation automation do not emit this event.
+     */
+    final class PoolManuallyAdjusted extends \Seam\Resources\Event
+    {
+        public static function from_json(mixed $json): PoolManuallyAdjusted|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                connected_account_id: $json->connected_account_id ?? null,
+                created_at: $json->created_at ?? null,
+                device_id: $json->device_id ?? null,
+                event_description: $json->event_description ?? null,
+                event_id: $json->event_id ?? null,
+                event_type: $json->event_type ?? null,
+                occurred_at: $json->occurred_at ?? null,
+                workspace_id: $json->workspace_id ?? null,
+                connected_account_custom_metadata: $json->connected_account_custom_metadata ??
+                    null,
+                controller_mode: $json->controller_mode ?? null,
+                customer_key: $json->customer_key ?? null,
+                device_custom_metadata: $json->device_custom_metadata ?? null,
+                heating_set_point_celsius: $json->heating_set_point_celsius ??
+                    null,
+                heating_set_point_fahrenheit: $json->heating_set_point_fahrenheit ??
+                    null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the connected account associated with the event.
+             */
+            public string|null $connected_account_id,
+            /**
+             * Date and time at which the event was created.
+             */
+            string|null $created_at,
+            /**
+             * ID of the affected device.
+             */
+            public string|null $device_id,
+            /**
+             * Human-readable description of the event. Persisted when the event is created (so the creating code, including a provider, can supply a tailored description) and otherwise derived from the event.
+             */
+            string|null $event_description,
+            /**
+             * ID of the event.
+             */
+            string|null $event_id,
+            /**
+             * @var value-of<\Seam\Resources\Event\EventType>|string|null
+             */
+            string|null $event_type,
+            /**
+             * Date and time at which the event occurred.
+             */
+            string|null $occurred_at,
+            /**
+             * ID of the workspace associated with the event.
+             */
+            string|null $workspace_id,
+            /**
+             * Custom metadata of the connected account, present when connected_account_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $connected_account_custom_metadata = null,
+            /**
+             * New heating mode of the affected pool or spa. Present only if the mode changed.
+             *
+             * @var value-of<\Seam\Resources\Event\PoolManuallyAdjusted\ControllerMode>|string|null
+             */
+            public string|null $controller_mode = null,
+            /**
+             * The customer key associated with the device, if any.
+             */
+            public string|null $customer_key = null,
+            /**
+             * Custom metadata of the device, present when device_id is provided.
+             *
+             * @var array<string, string|bool>|\stdClass|null
+             */
+            public array|\stdClass|null $device_custom_metadata = null,
+            /**
+             * New heating set point, in °C, of the affected pool or spa. Present only if the set point changed.
+             */
+            public float|null $heating_set_point_celsius = null,
+            /**
+             * New heating set point, in °F, of the affected pool or spa. Present only if the set point changed.
+             */
+            public float|null $heating_set_point_fahrenheit = null,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                event_description: $event_description,
+                event_id: $event_id,
+                event_type: $event_type,
+                occurred_at: $occurred_at,
+                workspace_id: $workspace_id,
+            );
+        }
+    }
+
+    /**
      * The name of a device was changed.
      */
     final class DeviceNameChanged extends \Seam\Resources\Event
@@ -12314,6 +12538,8 @@ namespace Seam\Resources\Event {
         case THERMOSTAT_TEMPERATURE_THRESHOLD_NO_LONGER_EXCEEDED = "thermostat.temperature_threshold_no_longer_exceeded";
         case THERMOSTAT_TEMPERATURE_REACHED_SET_POINT = "thermostat.temperature_reached_set_point";
         case THERMOSTAT_TEMPERATURE_CHANGED = "thermostat.temperature_changed";
+        case POOL_TEMPERATURE_REACHED_SET_POINT = "pool.temperature_reached_set_point";
+        case POOL_MANUALLY_ADJUSTED = "pool.manually_adjusted";
         case DEVICE_NAME_CHANGED = "device.name_changed";
         case CAMERA_ACTIVATED = "camera.activated";
         case DEVICE_DOORBELL_RANG = "device.doorbell_rang";
@@ -15944,5 +16170,13 @@ namespace Seam\Resources\Event\ThermostatScheduleClimatePresetActivationMayFail 
              */
             public string|null $warning_code,
         ) {}
+    }
+}
+
+namespace Seam\Resources\Event\PoolManuallyAdjusted {
+    enum ControllerMode: string
+    {
+        case HEAT = "heat";
+        case OFF = "off";
     }
 }

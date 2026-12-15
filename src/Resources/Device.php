@@ -35,6 +35,7 @@ namespace Seam\Resources {
                 can_activate_weekly_program: $json->can_activate_weekly_program ??
                     null,
                 can_configure_auto_lock: $json->can_configure_auto_lock ?? null,
+                can_control_temperature: $json->can_control_temperature ?? null,
                 can_hvac_cool: $json->can_hvac_cool ?? null,
                 can_hvac_heat: $json->can_hvac_heat ?? null,
                 can_hvac_heat_cool: $json->can_hvac_heat_cool ?? null,
@@ -65,6 +66,7 @@ namespace Seam\Resources {
                 can_stream_live_video: $json->can_stream_live_video ?? null,
                 can_turn_off_hvac: $json->can_turn_off_hvac ?? null,
                 can_unlock_with_code: $json->can_unlock_with_code ?? null,
+                child_device_ids: $json->child_device_ids ?? null,
                 co_ppm: $json->co_ppm ?? null,
                 co2_ppm: $json->co2_ppm ?? null,
                 device_manufacturer: isset($json->device_manufacturer)
@@ -84,6 +86,8 @@ namespace Seam\Resources {
                     null,
                 is_occupancy_detected: $json->is_occupancy_detected ?? null,
                 is_smoking_detected: $json->is_smoking_detected ?? null,
+                is_spa: $json->is_spa ?? null,
+                is_water_circulating: $json->is_water_circulating ?? null,
                 location: isset($json->location)
                     ? \Seam\Resources\Device\Location::from_json(
                         $json->location,
@@ -100,14 +104,21 @@ namespace Seam\Resources {
                 nickname: $json->nickname ?? null,
                 noise_level_decibels: $json->noise_level_decibels ?? null,
                 noise_level_nrs: $json->noise_level_nrs ?? null,
+                parent_device_id: $json->parent_device_id ?? null,
                 properties: isset($json->properties)
                     ? \Seam\Resources\Device\Properties::from_json(
                         $json->properties,
                     )
                     : null,
                 relative_humidity: $json->relative_humidity ?? null,
+                salt_ppm: $json->salt_ppm ?? null,
                 temperature_celsius: $json->temperature_celsius ?? null,
                 temperature_fahrenheit: $json->temperature_fahrenheit ?? null,
+                temperature_setting: isset($json->temperature_setting)
+                    ? \Seam\Resources\Device\TemperatureSetting::from_json(
+                        $json->temperature_setting,
+                    )
+                    : null,
             );
         }
 
@@ -189,6 +200,10 @@ namespace Seam\Resources {
              */
             public bool|null $can_configure_auto_lock = null,
             /**
+             * Indicates whether the device supports controlling its primary target temperature.
+             */
+            public bool|null $can_control_temperature = null,
+            /**
              * Indicates whether the thermostat supports cooling.
              */
             public bool|null $can_hvac_cool = null,
@@ -269,6 +284,12 @@ namespace Seam\Resources {
              */
             public bool|null $can_unlock_with_code = null,
             /**
+             * IDs of the child devices that belong to this device. Only present when the device has at least one child.
+             *
+             * @var list<string>|null
+             */
+            public array|null $child_device_ids = null,
+            /**
              * Carbon monoxide concentration in parts per million, if the device measures it.
              */
             public float|null $co_ppm = null,
@@ -305,6 +326,14 @@ namespace Seam\Resources {
              */
             public bool|null $is_smoking_detected = null,
             /**
+             * Indicates whether the device represents spa water rather than pool water. Present only on pool and spa devices.
+             */
+            public bool|null $is_spa = null,
+            /**
+             * Indicates whether the water is circulating. Temperature readings are only live while it is circulating. Omitted if the controller does not report it.
+             */
+            public bool|null $is_water_circulating = null,
+            /**
              * Location information for the device.
              */
             public \Seam\Resources\Device\Location|null $location = null,
@@ -335,6 +364,10 @@ namespace Seam\Resources {
              */
             public float|null $noise_level_nrs = null,
             /**
+             * ID of the parent device that this device belongs to, such as the pool controller of a pool or spa body of water. Omitted if the device does not have a parent.
+             */
+            public string|null $parent_device_id = null,
+            /**
              * Properties of the device.
              */
             public \Seam\Resources\Device\Properties|null $properties = null,
@@ -343,6 +376,10 @@ namespace Seam\Resources {
              */
             public float|null $relative_humidity = null,
             /**
+             * Salt level reported by the chlorinator, in parts per million. Omitted if the system has no salt chlorinator.
+             */
+            public float|null $salt_ppm = null,
+            /**
              * Temperature in °C, if the device measures temperature.
              */
             public float|null $temperature_celsius = null,
@@ -350,6 +387,10 @@ namespace Seam\Resources {
              * Temperature in °F, if the device measures temperature.
              */
             public float|null $temperature_fahrenheit = null,
+            /**
+             * Current setting of the device's primary temperature controller.
+             */
+            public \Seam\Resources\Device\TemperatureSetting|null $temperature_setting = null,
         ) {}
     }
 }
@@ -825,6 +866,13 @@ namespace Seam\Resources\Device {
                     : null,
                 has_direct_power: $json->has_direct_power ?? null,
                 has_native_entry_events: $json->has_native_entry_events ?? null,
+                hayward_omnilogic_metadata: isset(
+                    $json->hayward_omnilogic_metadata,
+                )
+                    ? \Seam\Resources\Device\Properties\HaywardOmnilogicMetadata::from_json(
+                        $json->hayward_omnilogic_metadata,
+                    )
+                    : null,
                 hikvision_camera_metadata: isset(
                     $json->hikvision_camera_metadata,
                 )
@@ -861,6 +909,11 @@ namespace Seam\Resources\Device {
                 is_heating: $json->is_heating ?? null,
                 is_temporary_manual_override_active: $json->is_temporary_manual_override_active ??
                     null,
+                jandy_iaqualink_metadata: isset($json->jandy_iaqualink_metadata)
+                    ? \Seam\Resources\Device\Properties\JandyIaqualinkMetadata::from_json(
+                        $json->jandy_iaqualink_metadata,
+                    )
+                    : null,
                 keynest_metadata: isset($json->keynest_metadata)
                     ? \Seam\Resources\Device\Properties\KeynestMetadata::from_json(
                         $json->keynest_metadata,
@@ -961,6 +1014,13 @@ namespace Seam\Resources\Device {
                     ),
                     $json->online_time_frame_options ?? [],
                 ),
+                pentair_intellicenter_metadata: isset(
+                    $json->pentair_intellicenter_metadata,
+                )
+                    ? \Seam\Resources\Device\Properties\PentairIntellicenterMetadata::from_json(
+                        $json->pentair_intellicenter_metadata,
+                    )
+                    : null,
                 relative_humidity: $json->relative_humidity ?? null,
                 reolink_metadata: isset($json->reolink_metadata)
                     ? \Seam\Resources\Device\Properties\ReolinkMetadata::from_json(
@@ -1272,6 +1332,10 @@ namespace Seam\Resources\Device {
              */
             public bool|null $has_native_entry_events = null,
             /**
+             * Metadata for a Hayward OmniLogic pool controller, pool, or spa.
+             */
+            public \Seam\Resources\Device\Properties\HaywardOmnilogicMetadata|null $hayward_omnilogic_metadata = null,
+            /**
              * Metadata for a Hikvision camera.
              */
             public \Seam\Resources\Device\Properties\HikvisionCameraMetadata|null $hikvision_camera_metadata = null,
@@ -1315,6 +1379,10 @@ namespace Seam\Resources\Device {
              * Indicates whether the current thermostat settings differ from the most recent active program or schedule that Seam activated. For this condition to occur, `current_climate_setting.manual_override_allowed` must also be `true`.
              */
             public bool|null $is_temporary_manual_override_active = null,
+            /**
+             * Metadata for a Jandy iAquaLink pool controller, pool, or spa.
+             */
+            public \Seam\Resources\Device\Properties\JandyIaqualinkMetadata|null $jandy_iaqualink_metadata = null,
             /**
              * Metadata for a KeyNest device.
              */
@@ -1437,6 +1505,10 @@ namespace Seam\Resources\Device {
              * @var list<\Seam\Resources\Device\Properties\OnlineTimeFrameOptions>|null
              */
             public array|null $online_time_frame_options = null,
+            /**
+             * Metadata for a Pentair IntelliCenter pool controller, pool, or spa.
+             */
+            public \Seam\Resources\Device\Properties\PentairIntellicenterMetadata|null $pentair_intellicenter_metadata = null,
             /**
              * Reported relative humidity, as a value between 0 and 1, inclusive.
              */
@@ -1569,6 +1641,43 @@ namespace Seam\Resources\Device {
     }
 
     /**
+     * Current setting of the device's primary temperature controller.
+     */
+    class TemperatureSetting
+    {
+        public static function from_json(mixed $json): TemperatureSetting|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                controller_mode: $json->controller_mode ?? null,
+                heating_set_point_celsius: $json->heating_set_point_celsius ??
+                    null,
+                heating_set_point_fahrenheit: $json->heating_set_point_fahrenheit ??
+                    null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Operating mode requested from the device's primary temperature controller.
+             *
+             * @var value-of<\Seam\Resources\Device\TemperatureSetting\ControllerMode>|string|null
+             */
+            public string|null $controller_mode,
+            /**
+             * Temperature to which the controller should heat, in °C. The controller can retain this value while it is off.
+             */
+            public float|null $heating_set_point_celsius = null,
+            /**
+             * Temperature to which the controller should heat, in °F. The controller can retain this value while it is off.
+             */
+            public float|null $heating_set_point_fahrenheit = null,
+        ) {}
+    }
+
+    /**
      * Array of warnings associated with the device. Each warning object within the array contains two fields: `warning_code` and `message`. `warning_code` is a string that uniquely identifies the type of warning, enabling quick recognition and categorization of the issue. `message` provides a more detailed description of the warning, offering insights into the issue and potentially how to rectify it. Known warning_code values use subclasses; unknown values use this base class and retain their raw discriminator.
      */
     class Warnings
@@ -1671,6 +1780,10 @@ namespace Seam\Resources\Device {
                 ),
                 \Seam\Resources\Device\Warnings\WarningCode::HUB_REQUIRED_FOR_ADDITIONAL_CAPABILITIES
                     => \Seam\Resources\Device\Warnings\HubRequiredForAdditionalCapabilities::from_json(
+                    $json,
+                ),
+                \Seam\Resources\Device\Warnings\WarningCode::SERVICE_MODE
+                    => \Seam\Resources\Device\Warnings\ServiceMode::from_json(
                     $json,
                 ),
                 \Seam\Resources\Device\Warnings\WarningCode::PROVIDER_ISSUE
@@ -1786,6 +1899,7 @@ namespace Seam\Resources\Device {
         case CIELO_THERMOSTAT = "cielo_thermostat";
         case HONEYWELL_TCC_THERMOSTAT = "honeywell_tcc_thermostat";
         case NEXIA_THERMOSTAT = "nexia_thermostat";
+        case MYSA_THERMOSTAT = "mysa_thermostat";
         case SMARTTHINGS_THERMOSTAT = "smartthings_thermostat";
         case IOS_PHONE = "ios_phone";
         case ANDROID_PHONE = "android_phone";
@@ -1797,6 +1911,12 @@ namespace Seam\Resources\Device {
         case UNIFI_PROTECT_CAMERA = "unifi_protect_camera";
         case SONOS_SPEAKER = "sonos_speaker";
         case ALERTIFY_SENSOR = "alertify_sensor";
+        case HAYWARD_POOL_CONTROLLER = "hayward_pool_controller";
+        case JANDY_POOL_CONTROLLER = "jandy_pool_controller";
+        case PENTAIR_POOL_CONTROLLER = "pentair_pool_controller";
+        case HAYWARD_POOL = "hayward_pool";
+        case JANDY_POOL = "jandy_pool";
+        case PENTAIR_POOL = "pentair_pool";
     }
 }
 
@@ -3395,6 +3515,45 @@ namespace Seam\Resources\Device\Properties {
     }
 
     /**
+     * Metadata for a Hayward OmniLogic pool controller, pool, or spa.
+     */
+    class HaywardOmnilogicMetadata
+    {
+        public static function from_json(
+            mixed $json,
+        ): HaywardOmnilogicMetadata|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                backyard_name: $json->backyard_name ?? null,
+                msp_system_id: $json->msp_system_id ?? null,
+                system_id: $json->system_id ?? null,
+                system_name: $json->system_name ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Name of the controller, as set in the Hayward OmniLogic app.
+             */
+            public string|null $backyard_name = null,
+            /**
+             * ID of the Hayward OmniLogic controller that the device belongs to.
+             */
+            public string|null $msp_system_id = null,
+            /**
+             * ID of the pool or spa within its controller. Only present on a pool or spa.
+             */
+            public string|null $system_id = null,
+            /**
+             * Name of the pool or spa, as set in the Hayward OmniLogic app. Only present on a pool or spa.
+             */
+            public string|null $system_name = null,
+        ) {}
+    }
+
+    /**
      * Metadata for a Hikvision camera.
      */
     class HikvisionCameraMetadata
@@ -3575,6 +3734,35 @@ namespace Seam\Resources\Device\Properties {
              * Keypad ID for an igloohome device.
              */
             public string|null $keypad_id = null,
+        ) {}
+    }
+
+    /**
+     * Metadata for a Jandy iAquaLink pool controller, pool, or spa.
+     */
+    class JandyIaqualinkMetadata
+    {
+        public static function from_json(
+            mixed $json,
+        ): JandyIaqualinkMetadata|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                serial_number: $json->serial_number ?? null,
+                system_name: $json->system_name ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Serial number of the Jandy iAquaLink controller that the device belongs to.
+             */
+            public string|null $serial_number = null,
+            /**
+             * Name of the device: the controller's name as set in the Jandy iAquaLink app (or its serial number if none is set), followed by Pool or Spa on a pool or spa.
+             */
+            public string|null $system_name = null,
         ) {}
     }
 
@@ -4083,6 +4271,45 @@ namespace Seam\Resources\Device\Properties {
              * Static UTC offset of the Omnitec lock in milliseconds. Does not account for DST.
              */
             public float|null $timezone_raw_offset_ms = null,
+        ) {}
+    }
+
+    /**
+     * Metadata for a Pentair IntelliCenter pool controller, pool, or spa.
+     */
+    class PentairIntellicenterMetadata
+    {
+        public static function from_json(
+            mixed $json,
+        ): PentairIntellicenterMetadata|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                body_id: $json->body_id ?? null,
+                body_name: $json->body_name ?? null,
+                installation_id: $json->installation_id ?? null,
+                installation_name: $json->installation_name ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the pool or spa within its installation. Only present on a pool or spa.
+             */
+            public string|null $body_id = null,
+            /**
+             * Name of the pool or spa, as set in the Pentair app. Only present on a pool or spa.
+             */
+            public string|null $body_name = null,
+            /**
+             * ID of the Pentair IntelliCenter installation that the device belongs to.
+             */
+            public string|null $installation_id = null,
+            /**
+             * Name of the installation, as set in the Pentair app.
+             */
+            public string|null $installation_name = null,
         ) {}
     }
 
@@ -6249,6 +6476,14 @@ namespace Seam\Resources\Device\Properties\ThermostatDailyPrograms {
     }
 }
 
+namespace Seam\Resources\Device\TemperatureSetting {
+    enum ControllerMode: string
+    {
+        case HEAT = "heat";
+        case OFF = "off";
+    }
+}
+
 namespace Seam\Resources\Device\Warnings {
     /**
      * Indicates that the backup access code is unhealthy.
@@ -7180,6 +7415,47 @@ namespace Seam\Resources\Device\Warnings {
     }
 
     /**
+     * Indicates that a technician has put the pool controller in service mode. Schedules and remote changes will not run until it is switched back.
+     */
+    final class ServiceMode extends \Seam\Resources\Device\Warnings
+    {
+        public static function from_json(mixed $json): ServiceMode|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             *
+             * @var value-of<\Seam\Resources\Device\Warnings\WarningCode>|string|null
+             */
+            string|null $warning_code,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                message: $message,
+                warning_code: $warning_code,
+            );
+        }
+    }
+
+    /**
      * Indicates a provider-specific issue that may affect device functionality.
      */
     final class ProviderIssue extends \Seam\Resources\Device\Warnings
@@ -7596,6 +7872,7 @@ namespace Seam\Resources\Device\Warnings {
         case TIME_ZONE_MISMATCH = "time_zone_mismatch";
         case TWO_N_DEVICE_MISSING_TIMEZONE = "two_n_device_missing_timezone";
         case HUB_REQUIRED_FOR_ADDITIONAL_CAPABILITIES = "hub_required_for_additional_capabilities";
+        case SERVICE_MODE = "service_mode";
         case PROVIDER_ISSUE = "provider_issue";
         case KEYNEST_UNSUPPORTED_LOCKER = "keynest_unsupported_locker";
         case ACCESSORY_KEYPAD_SETUP_REQUIRED = "accessory_keypad_setup_required";

@@ -16,6 +16,7 @@ namespace Seam\Resources {
                 can_activate_weekly_program: $json->can_activate_weekly_program ??
                     null,
                 can_configure_auto_lock: $json->can_configure_auto_lock ?? null,
+                can_control_temperature: $json->can_control_temperature ?? null,
                 can_hvac_cool: $json->can_hvac_cool ?? null,
                 can_hvac_heat: $json->can_hvac_heat ?? null,
                 can_hvac_heat_cool: $json->can_hvac_heat_cool ?? null,
@@ -78,6 +79,10 @@ namespace Seam\Resources {
              * Indicates whether the lock supports configuring automatic locking.
              */
             public bool|null $can_configure_auto_lock = null,
+            /**
+             * Indicates whether the device supports controlling its primary target temperature.
+             */
+            public bool|null $can_control_temperature = null,
             /**
              * Indicates whether the thermostat supports cooling.
              */
@@ -211,6 +216,7 @@ namespace Seam\Resources\DeviceProvider {
         case NEXIA = "nexia";
         case TRANE_HOME = "trane_home";
         case AMERICAN_STANDARD_HOME = "american_standard_home";
+        case MYSA = "mysa";
         case FIRST_ALERT = "first_alert";
         case LATCH = "latch";
         case AKILES = "akiles";
