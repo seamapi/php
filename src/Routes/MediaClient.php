@@ -30,6 +30,7 @@ class MediaClient
      * @param string $media_id ID of the media that you want to get.
      * @param string $format Response format. `json` returns the media object. `redirect` responds with a `302` redirect to the media's download URL, so you can use this endpoint directly as the source of an image or video.
      * @return Media OK
+     * @deprecated Use `/cameras/get_clip` or `/cameras/get_image` with `event_id` instead.
      */
     public function get(string $media_id, ?string $format = null): Media
     {

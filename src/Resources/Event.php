@@ -4428,7 +4428,7 @@ namespace Seam\Resources\Event {
              */
             public bool|null $is_backup_code = null,
             /**
-             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, `cloud_key`, or `qr_code`.
              *
              * @var value-of<\Seam\Resources\Event\AccessMethodIssued\Mode>|string|null
              */
@@ -4511,7 +4511,7 @@ namespace Seam\Resources\Event {
              */
             public array|null $access_grant_keys = null,
             /**
-             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, `cloud_key`, or `qr_code`.
              *
              * @var value-of<\Seam\Resources\Event\AccessMethodRevoked\Mode>|string|null
              */
@@ -4595,7 +4595,7 @@ namespace Seam\Resources\Event {
              */
             public array|null $access_grant_keys = null,
             /**
-             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, `cloud_key`, or `qr_code`.
              *
              * @var value-of<\Seam\Resources\Event\AccessMethodCardEncodingRequired\Mode>|string|null
              */
@@ -4686,7 +4686,7 @@ namespace Seam\Resources\Event {
              */
             public array|null $failed_to_delete_access_code_ids = null,
             /**
-             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, `cloud_key`, or `qr_code`.
              *
              * @var value-of<\Seam\Resources\Event\AccessMethodDeleted\Mode>|string|null
              */
@@ -4779,7 +4779,7 @@ namespace Seam\Resources\Event {
              */
             public bool|null $is_backup_code = null,
             /**
-             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, `cloud_key`, or `qr_code`.
              *
              * @var value-of<\Seam\Resources\Event\AccessMethodReissued\Mode>|string|null
              */
@@ -4862,7 +4862,7 @@ namespace Seam\Resources\Event {
              */
             public array|null $access_grant_keys = null,
             /**
-             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, `cloud_key`, or `qr_code`.
              *
              * @var value-of<\Seam\Resources\Event\AccessMethodCreated\Mode>|string|null
              */
@@ -4946,7 +4946,7 @@ namespace Seam\Resources\Event {
              */
             public array|null $access_grant_keys = null,
             /**
-             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, `cloud_key`, or `qr_code`.
              *
              * @var value-of<\Seam\Resources\Event\AccessMethodDelayInIssuing\Mode>|string|null
              */
@@ -5030,7 +5030,7 @@ namespace Seam\Resources\Event {
              */
             public array|null $access_grant_keys = null,
             /**
-             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, `cloud_key`, or `qr_code`.
              *
              * @var value-of<\Seam\Resources\Event\AccessMethodFailedToIssue\Mode>|string|null
              */
@@ -5114,7 +5114,7 @@ namespace Seam\Resources\Event {
              */
             public array|null $access_grant_keys = null,
             /**
-             * Mode of the affected access method: `code`, `card`, `mobile_key`, or `cloud_key`.
+             * Mode of the affected access method: `code`, `card`, `mobile_key`, `cloud_key`, or `qr_code`.
              *
              * @var value-of<\Seam\Resources\Event\AccessMethodFailedToDelete\Mode>|string|null
              */
@@ -11910,6 +11910,8 @@ namespace Seam\Resources\Event {
                 event_type: $json->event_type ?? null,
                 occurred_at: $json->occurred_at ?? null,
                 workspace_id: $json->workspace_id ?? null,
+                can_get_clip: $json->can_get_clip ?? null,
+                can_get_image: $json->can_get_image ?? null,
                 connected_account_custom_metadata: $json->connected_account_custom_metadata ??
                     null,
                 customer_key: $json->customer_key ?? null,
@@ -11956,6 +11958,14 @@ namespace Seam\Resources\Event {
              */
             string|null $workspace_id,
             /**
+             * Whether a video clip was expected to be retrievable when the event occurred. False when clips are normally supported but known to be unavailable; omitted when unsupported or not expected.
+             */
+            public bool|null $can_get_clip = null,
+            /**
+             * Whether a representative still image was expected to be retrievable when the event occurred. False when images are normally supported but known to be unavailable; omitted when unsupported or not expected.
+             */
+            public bool|null $can_get_image = null,
+            /**
              * Custom metadata of the connected account, present when connected_account_id is provided.
              *
              * @var array<string, string|bool>|\stdClass|null
@@ -11979,6 +11989,8 @@ namespace Seam\Resources\Event {
             public array|\stdClass|null $device_custom_metadata = null,
             /**
              * URL to a thumbnail image captured at the time of activation.
+             *
+             * @deprecated Use `/cameras/get_image` with `event_id` instead.
              */
             public string|null $image_url = null,
             /**
@@ -11989,10 +12001,13 @@ namespace Seam\Resources\Event {
              * IDs of the media, such as a video clip and a thumbnail image, captured for this activation. Use `/media/get` to retrieve each one.
              *
              * @var list<string>|null
+             * @deprecated Use `/cameras/get_image` or `/cameras/get_clip` with `event_id` instead.
              */
             public array|null $media_ids = null,
             /**
              * URL to a short video clip captured at the time of activation.
+             *
+             * @deprecated Use `/cameras/get_clip` with `event_id` instead.
              */
             public string|null $video_url = null,
         ) {
@@ -12026,6 +12041,8 @@ namespace Seam\Resources\Event {
                 event_type: $json->event_type ?? null,
                 occurred_at: $json->occurred_at ?? null,
                 workspace_id: $json->workspace_id ?? null,
+                can_get_clip: $json->can_get_clip ?? null,
+                can_get_image: $json->can_get_image ?? null,
                 connected_account_custom_metadata: $json->connected_account_custom_metadata ??
                     null,
                 customer_key: $json->customer_key ?? null,
@@ -12070,6 +12087,14 @@ namespace Seam\Resources\Event {
              */
             string|null $workspace_id,
             /**
+             * Whether a video clip was expected to be retrievable when the event occurred. False when clips are normally supported but known to be unavailable; omitted when unsupported or not expected.
+             */
+            public bool|null $can_get_clip = null,
+            /**
+             * Whether a representative still image was expected to be retrievable when the event occurred. False when images are normally supported but known to be unavailable; omitted when unsupported or not expected.
+             */
+            public bool|null $can_get_image = null,
+            /**
              * Custom metadata of the connected account, present when connected_account_id is provided.
              *
              * @var array<string, string|bool>|\stdClass|null
@@ -12087,16 +12112,21 @@ namespace Seam\Resources\Event {
             public array|\stdClass|null $device_custom_metadata = null,
             /**
              * URL to a thumbnail image captured at the time the doorbell was pressed.
+             *
+             * @deprecated Use `/cameras/get_image` with `event_id` instead.
              */
             public string|null $image_url = null,
             /**
              * IDs of the media, such as a video clip and a thumbnail image, captured when the doorbell was pressed. Use `/media/get` to retrieve each one.
              *
              * @var list<string>|null
+             * @deprecated Use `/cameras/get_image` or `/cameras/get_clip` with `event_id` instead.
              */
             public array|null $media_ids = null,
             /**
              * URL to a short video clip captured at the time the doorbell was pressed.
+             *
+             * @deprecated Use `/cameras/get_clip` with `event_id` instead.
              */
             public string|null $video_url = null,
         ) {
@@ -14877,6 +14907,7 @@ namespace Seam\Resources\Event\AccessMethodIssued {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 }
 
@@ -14887,6 +14918,7 @@ namespace Seam\Resources\Event\AccessMethodRevoked {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 }
 
@@ -14897,6 +14929,7 @@ namespace Seam\Resources\Event\AccessMethodCardEncodingRequired {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 }
 
@@ -14907,6 +14940,7 @@ namespace Seam\Resources\Event\AccessMethodDeleted {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 }
 
@@ -14917,6 +14951,7 @@ namespace Seam\Resources\Event\AccessMethodReissued {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 }
 
@@ -14927,6 +14962,7 @@ namespace Seam\Resources\Event\AccessMethodCreated {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 }
 
@@ -14937,6 +14973,7 @@ namespace Seam\Resources\Event\AccessMethodDelayInIssuing {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 }
 
@@ -14947,6 +14984,7 @@ namespace Seam\Resources\Event\AccessMethodFailedToIssue {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 }
 
@@ -14957,6 +14995,7 @@ namespace Seam\Resources\Event\AccessMethodFailedToDelete {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 }
 

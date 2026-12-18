@@ -84,7 +84,7 @@ namespace Seam\Resources {
              */
             public string|null $issued_at,
             /**
-             * Access method mode. Supported values: `code`, `card`, `mobile_key`, `cloud_key`.
+             * Access method mode. Supported values: `code`, `card`, `mobile_key`, `cloud_key`, `qr_code`.
              *
              * @var value-of<\Seam\Resources\AccessMethod\Mode>|string|null
              */
@@ -110,7 +110,7 @@ namespace Seam\Resources {
              */
             public string|null $client_session_token = null,
             /**
-             * The actual PIN code for code access methods.
+             * The PIN code for code access methods. Can be null until the access method is first issued. The PIN can change after that, for example when the access method is reissued on a new device, and the `access_method.reissued` event carries the new PIN.
              */
             public string|null $code = null,
             /**
@@ -337,6 +337,7 @@ namespace Seam\Resources\AccessMethod {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 }
 
