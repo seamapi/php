@@ -3,6 +3,8 @@
 namespace Seam\Resources {
     /**
      * Represents a piece of media, such as a video clip or a thumbnail image, that a device captured for an event. Media is in beta.
+     *
+     * @deprecated Use `/cameras/get_clip` or `/cameras/get_image` with `event_id` instead.
      */
     class Media
     {

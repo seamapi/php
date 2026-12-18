@@ -60,6 +60,7 @@ namespace Seam\Resources {
                 can_unlock_with_code: $json->can_unlock_with_code ?? null,
                 can_unlock_with_mobile_key: $json->can_unlock_with_mobile_key ??
                     null,
+                can_unlock_with_qr_code: $json->can_unlock_with_qr_code ?? null,
                 dormakaba_ambiance_metadata: isset(
                     $json->dormakaba_ambiance_metadata,
                 )
@@ -178,6 +179,10 @@ namespace Seam\Resources {
              * Indicates whether the ACS entrance can be unlocked with mobile key credentials.
              */
             public bool|null $can_unlock_with_mobile_key = null,
+            /**
+             * Indicates whether the ACS entrance can be unlocked with QR code credentials.
+             */
+            public bool|null $can_unlock_with_qr_code = null,
             /**
              * dormakaba Ambiance-specific metadata associated with the [entrance](https://www.seam.co/docs/low-level-apis/access-systems/retrieving-entrance-details).
              */

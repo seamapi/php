@@ -16,7 +16,7 @@ class PoolsClient
      * @var array{wait_for_action_attempt: bool|array{timeout?: float, polling_interval?: float}}
      */
     private array $defaults;
-
+    public PoolsSchedulesClient $schedules;
     /**
      * @param array{wait_for_action_attempt: bool|array{timeout?: float, polling_interval?: float}} $defaults
      */
@@ -24,6 +24,7 @@ class PoolsClient
     {
         $this->client = $client;
         $this->defaults = $defaults;
+        $this->schedules = new PoolsSchedulesClient($client, $defaults);
     }
 
     /**

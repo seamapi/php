@@ -277,7 +277,7 @@ namespace Seam\Resources\UnmanagedAccessGrant {
              */
             public string|null $display_name,
             /**
-             * Access method mode. Supported values: `code`, `card`, `mobile_key`, `cloud_key`.
+             * Access method mode. Supported values: `code`, `card`, `mobile_key`, `cloud_key`, `qr_code`.
              *
              * @var value-of<\Seam\Resources\UnmanagedAccessGrant\RequestedAccessMethods\Mode>|string|null
              */
@@ -728,6 +728,7 @@ namespace Seam\Resources\UnmanagedAccessGrant\RequestedAccessMethods {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 }
 

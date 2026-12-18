@@ -81,7 +81,7 @@ namespace Seam\Resources {
 
         public function __construct(
             /**
-             * Access method for the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials). Supported values: `code`, `card`, `mobile_key`, `cloud_key`.
+             * Access method for the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials). Supported values: `code`, `card`, `mobile_key`, `cloud_key`, `qr_code`.
              *
              * @var value-of<\Seam\Resources\AcsCredential\AccessMethod>|string|null
              */
@@ -459,6 +459,7 @@ namespace Seam\Resources\AcsCredential {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 
     enum ExternalType: string

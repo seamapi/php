@@ -461,7 +461,7 @@ namespace Seam\Resources\UnmanagedAccessCode {
 
 namespace Seam\Resources\UnmanagedAccessCode\Errors {
     /**
-     * Indicates a provider-specific issue that prevents the access code from being set or managed. Check the error message for details.
+     * Indicates an issue with the device provider that prevents Seam from setting or managing the access code. Seam sets this error only when it knows the cause. The error message describes the cause and what to do.
      */
     final class ProviderIssue extends \Seam\Resources\UnmanagedAccessCode\Errors
     {
@@ -2307,7 +2307,7 @@ namespace Seam\Resources\UnmanagedAccessCode\Warnings {
     }
 
     /**
-     * An unknown issue occurred with the access code.
+     * Indicates that the device provider returned an error that Seam does not recognize, so Seam cannot name the cause. Appears only when an operation on the access code is also delayed or has failed.
      */
     final class UnknownIssueWithAccessCode extends
         \Seam\Resources\UnmanagedAccessCode\Warnings

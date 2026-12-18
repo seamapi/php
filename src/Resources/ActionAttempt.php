@@ -18,6 +18,14 @@ namespace Seam\Resources {
                 : null;
 
             return match ($discriminant) {
+                \Seam\Resources\ActionAttempt\ActionType::GET_CAMERA_CLIP
+                    => \Seam\Resources\ActionAttempt\GetCameraClip::from_json(
+                    $json,
+                ),
+                \Seam\Resources\ActionAttempt\ActionType::GET_CAMERA_IMAGE
+                    => \Seam\Resources\ActionAttempt\GetCameraImage::from_json(
+                    $json,
+                ),
                 \Seam\Resources\ActionAttempt\ActionType::LOCK_DOOR
                     => \Seam\Resources\ActionAttempt\LockDoor::from_json($json),
                 \Seam\Resources\ActionAttempt\ActionType::UNLOCK_DOOR
@@ -127,8 +135,6 @@ namespace Seam\Resources {
              */
             public string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             public string|null $action_type,
@@ -145,6 +151,132 @@ namespace Seam\Resources {
 }
 
 namespace Seam\Resources\ActionAttempt {
+    /**
+     * Known status values use subclasses; unknown values use this base class and retain their raw discriminator.
+     */
+    class GetCameraClip extends \Seam\Resources\ActionAttempt
+    {
+        public static function from_json(mixed $json): GetCameraClip|null
+        {
+            if (!$json) {
+                return null;
+            }
+            $discriminant = is_string($json->status ?? null)
+                ? \Seam\Resources\ActionAttempt\Status::tryFrom($json->status)
+                : null;
+
+            return match ($discriminant) {
+                \Seam\Resources\ActionAttempt\Status::SUCCESS
+                    => \Seam\Resources\ActionAttempt\GetCameraClip\Success::from_json(
+                    $json,
+                ),
+                \Seam\Resources\ActionAttempt\Status::PENDING
+                    => \Seam\Resources\ActionAttempt\GetCameraClip\Pending::from_json(
+                    $json,
+                ),
+                \Seam\Resources\ActionAttempt\Status::ERROR
+                    => \Seam\Resources\ActionAttempt\GetCameraClip\Error::from_json(
+                    $json,
+                ),
+                default => new self(
+                    action_attempt_id: $json->action_attempt_id ?? null,
+                    action_type: $json->action_type ?? null,
+                    created_at: $json->created_at ?? null,
+                    status: $json->status ?? null,
+                ),
+            };
+        }
+
+        public function __construct(
+            /**
+             * ID of the action attempt.
+             */
+            string|null $action_attempt_id,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
+             */
+            string|null $action_type,
+            /**
+             * Date and time at which the action attempt was created.
+             */
+            string|null $created_at,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\Status>|string|null
+             */
+            string|null $status,
+        ) {
+            parent::__construct(
+                action_attempt_id: $action_attempt_id,
+                action_type: $action_type,
+                created_at: $created_at,
+                status: $status,
+            );
+        }
+    }
+
+    /**
+     * Known status values use subclasses; unknown values use this base class and retain their raw discriminator.
+     */
+    class GetCameraImage extends \Seam\Resources\ActionAttempt
+    {
+        public static function from_json(mixed $json): GetCameraImage|null
+        {
+            if (!$json) {
+                return null;
+            }
+            $discriminant = is_string($json->status ?? null)
+                ? \Seam\Resources\ActionAttempt\Status::tryFrom($json->status)
+                : null;
+
+            return match ($discriminant) {
+                \Seam\Resources\ActionAttempt\Status::SUCCESS
+                    => \Seam\Resources\ActionAttempt\GetCameraImage\Success::from_json(
+                    $json,
+                ),
+                \Seam\Resources\ActionAttempt\Status::PENDING
+                    => \Seam\Resources\ActionAttempt\GetCameraImage\Pending::from_json(
+                    $json,
+                ),
+                \Seam\Resources\ActionAttempt\Status::ERROR
+                    => \Seam\Resources\ActionAttempt\GetCameraImage\Error::from_json(
+                    $json,
+                ),
+                default => new self(
+                    action_attempt_id: $json->action_attempt_id ?? null,
+                    action_type: $json->action_type ?? null,
+                    created_at: $json->created_at ?? null,
+                    status: $json->status ?? null,
+                ),
+            };
+        }
+
+        public function __construct(
+            /**
+             * ID of the action attempt.
+             */
+            string|null $action_attempt_id,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
+             */
+            string|null $action_type,
+            /**
+             * Date and time at which the action attempt was created.
+             */
+            string|null $created_at,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\Status>|string|null
+             */
+            string|null $status,
+        ) {
+            parent::__construct(
+                action_attempt_id: $action_attempt_id,
+                action_type: $action_type,
+                created_at: $created_at,
+                status: $status,
+            );
+        }
+    }
+
     /**
      * Locking a door is pending. Known status values use subclasses; unknown values use this base class and retain their raw discriminator.
      */
@@ -187,8 +319,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -252,8 +382,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -317,8 +445,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -382,8 +508,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -448,8 +572,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -513,8 +635,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -579,8 +699,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -644,8 +762,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -709,8 +825,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -775,8 +889,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -841,8 +953,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -907,8 +1017,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -973,8 +1081,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1039,8 +1145,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1104,8 +1208,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1170,8 +1272,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1236,8 +1336,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1301,8 +1399,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1366,8 +1462,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1431,8 +1525,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1496,8 +1588,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1561,8 +1651,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1626,8 +1714,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1691,8 +1777,6 @@ namespace Seam\Resources\ActionAttempt {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1716,6 +1800,8 @@ namespace Seam\Resources\ActionAttempt {
 
     enum ActionType: string
     {
+        case GET_CAMERA_CLIP = "GET_CAMERA_CLIP";
+        case GET_CAMERA_IMAGE = "GET_CAMERA_IMAGE";
         case LOCK_DOOR = "LOCK_DOOR";
         case UNLOCK_DOOR = "UNLOCK_DOOR";
         case SCAN_CREDENTIAL = "SCAN_CREDENTIAL";
@@ -1750,6 +1836,434 @@ namespace Seam\Resources\ActionAttempt {
     }
 }
 
+namespace Seam\Resources\ActionAttempt\GetCameraClip {
+    final class Success extends \Seam\Resources\ActionAttempt\GetCameraClip
+    {
+        public static function from_json(mixed $json): Success|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                action_attempt_id: $json->action_attempt_id ?? null,
+                action_type: $json->action_type ?? null,
+                created_at: $json->created_at ?? null,
+                error: null,
+                result: isset($json->result)
+                    ? \Seam\Resources\ActionAttempt\GetCameraClip\Success\Result::from_json(
+                        $json->result,
+                    )
+                    : null,
+                status: $json->status ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the action attempt.
+             */
+            string|null $action_attempt_id,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
+             */
+            string|null $action_type,
+            /**
+             * Date and time at which the action attempt was created.
+             */
+            string|null $created_at,
+            public null $error,
+            public \Seam\Resources\ActionAttempt\GetCameraClip\Success\Result|null $result,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\Status>|string|null
+             */
+            string|null $status,
+        ) {
+            parent::__construct(
+                action_attempt_id: $action_attempt_id,
+                action_type: $action_type,
+                created_at: $created_at,
+                status: $status,
+            );
+        }
+    }
+
+    final class Pending extends \Seam\Resources\ActionAttempt\GetCameraClip
+    {
+        public static function from_json(mixed $json): Pending|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                action_attempt_id: $json->action_attempt_id ?? null,
+                action_type: $json->action_type ?? null,
+                created_at: $json->created_at ?? null,
+                error: null,
+                result: null,
+                status: $json->status ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the action attempt.
+             */
+            string|null $action_attempt_id,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
+             */
+            string|null $action_type,
+            /**
+             * Date and time at which the action attempt was created.
+             */
+            string|null $created_at,
+            public null $error,
+            public null $result,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\Status>|string|null
+             */
+            string|null $status,
+        ) {
+            parent::__construct(
+                action_attempt_id: $action_attempt_id,
+                action_type: $action_type,
+                created_at: $created_at,
+                status: $status,
+            );
+        }
+    }
+
+    final class Error extends \Seam\Resources\ActionAttempt\GetCameraClip
+    {
+        public static function from_json(mixed $json): Error|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                action_attempt_id: $json->action_attempt_id ?? null,
+                action_type: $json->action_type ?? null,
+                created_at: $json->created_at ?? null,
+                error: isset($json->error)
+                    ? \Seam\Resources\ActionAttempt\GetCameraClip\Error\Error::from_json(
+                        $json->error,
+                    )
+                    : null,
+                result: null,
+                status: $json->status ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the action attempt.
+             */
+            string|null $action_attempt_id,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
+             */
+            string|null $action_type,
+            /**
+             * Date and time at which the action attempt was created.
+             */
+            string|null $created_at,
+            public \Seam\Resources\ActionAttempt\GetCameraClip\Error\Error|null $error,
+            public null $result,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\Status>|string|null
+             */
+            string|null $status,
+        ) {
+            parent::__construct(
+                action_attempt_id: $action_attempt_id,
+                action_type: $action_type,
+                created_at: $created_at,
+                status: $status,
+            );
+        }
+    }
+}
+
+namespace Seam\Resources\ActionAttempt\GetCameraClip\Success {
+    class Result
+    {
+        public static function from_json(mixed $json): Result|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                url: $json->url ?? null,
+                expires_at: $json->expires_at ?? null,
+                mime_type: $json->mime_type ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Short-lived download URL for the clip.
+             */
+            public string|null $url,
+            /**
+             * When the download URL expires. Seam-signed URLs expire after about five minutes. Omitted when the expiry is unknown.
+             */
+            public string|null $expires_at = null,
+            /**
+             * MIME type of the clip, when known.
+             */
+            public string|null $mime_type = null,
+        ) {}
+    }
+}
+
+namespace Seam\Resources\ActionAttempt\GetCameraClip\Error {
+    class Error
+    {
+        public static function from_json(mixed $json): Error|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                message: $json->message ?? null,
+                type: $json->type ?? null,
+            );
+        }
+
+        public function __construct(
+            public string|null $message,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\GetCameraClip\Error\Error\Type>|string|null
+             */
+            public string|null $type,
+        ) {}
+    }
+}
+
+namespace Seam\Resources\ActionAttempt\GetCameraClip\Error\Error {
+    enum Type: string
+    {
+        case UNCATEGORIZED_ERROR = "uncategorized_error";
+        case ACTION_ATTEMPT_EXPIRED = "action_attempt_expired";
+        case CLIP_NOT_FOUND = "clip_not_found";
+        case CLIP_EXPIRED = "clip_expired";
+    }
+}
+
+namespace Seam\Resources\ActionAttempt\GetCameraImage {
+    final class Success extends \Seam\Resources\ActionAttempt\GetCameraImage
+    {
+        public static function from_json(mixed $json): Success|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                action_attempt_id: $json->action_attempt_id ?? null,
+                action_type: $json->action_type ?? null,
+                created_at: $json->created_at ?? null,
+                error: null,
+                result: isset($json->result)
+                    ? \Seam\Resources\ActionAttempt\GetCameraImage\Success\Result::from_json(
+                        $json->result,
+                    )
+                    : null,
+                status: $json->status ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the action attempt.
+             */
+            string|null $action_attempt_id,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
+             */
+            string|null $action_type,
+            /**
+             * Date and time at which the action attempt was created.
+             */
+            string|null $created_at,
+            public null $error,
+            public \Seam\Resources\ActionAttempt\GetCameraImage\Success\Result|null $result,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\Status>|string|null
+             */
+            string|null $status,
+        ) {
+            parent::__construct(
+                action_attempt_id: $action_attempt_id,
+                action_type: $action_type,
+                created_at: $created_at,
+                status: $status,
+            );
+        }
+    }
+
+    final class Pending extends \Seam\Resources\ActionAttempt\GetCameraImage
+    {
+        public static function from_json(mixed $json): Pending|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                action_attempt_id: $json->action_attempt_id ?? null,
+                action_type: $json->action_type ?? null,
+                created_at: $json->created_at ?? null,
+                error: null,
+                result: null,
+                status: $json->status ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the action attempt.
+             */
+            string|null $action_attempt_id,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
+             */
+            string|null $action_type,
+            /**
+             * Date and time at which the action attempt was created.
+             */
+            string|null $created_at,
+            public null $error,
+            public null $result,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\Status>|string|null
+             */
+            string|null $status,
+        ) {
+            parent::__construct(
+                action_attempt_id: $action_attempt_id,
+                action_type: $action_type,
+                created_at: $created_at,
+                status: $status,
+            );
+        }
+    }
+
+    final class Error extends \Seam\Resources\ActionAttempt\GetCameraImage
+    {
+        public static function from_json(mixed $json): Error|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                action_attempt_id: $json->action_attempt_id ?? null,
+                action_type: $json->action_type ?? null,
+                created_at: $json->created_at ?? null,
+                error: isset($json->error)
+                    ? \Seam\Resources\ActionAttempt\GetCameraImage\Error\Error::from_json(
+                        $json->error,
+                    )
+                    : null,
+                result: null,
+                status: $json->status ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the action attempt.
+             */
+            string|null $action_attempt_id,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
+             */
+            string|null $action_type,
+            /**
+             * Date and time at which the action attempt was created.
+             */
+            string|null $created_at,
+            public \Seam\Resources\ActionAttempt\GetCameraImage\Error\Error|null $error,
+            public null $result,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\Status>|string|null
+             */
+            string|null $status,
+        ) {
+            parent::__construct(
+                action_attempt_id: $action_attempt_id,
+                action_type: $action_type,
+                created_at: $created_at,
+                status: $status,
+            );
+        }
+    }
+}
+
+namespace Seam\Resources\ActionAttempt\GetCameraImage\Success {
+    class Result
+    {
+        public static function from_json(mixed $json): Result|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                url: $json->url ?? null,
+                expires_at: $json->expires_at ?? null,
+                mime_type: $json->mime_type ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Short-lived download URL for the image.
+             */
+            public string|null $url,
+            /**
+             * When the download URL expires. Seam-signed URLs expire after about five minutes. Omitted when the expiry is unknown.
+             */
+            public string|null $expires_at = null,
+            /**
+             * MIME type of the image, when known.
+             */
+            public string|null $mime_type = null,
+        ) {}
+    }
+}
+
+namespace Seam\Resources\ActionAttempt\GetCameraImage\Error {
+    class Error
+    {
+        public static function from_json(mixed $json): Error|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                message: $json->message ?? null,
+                type: $json->type ?? null,
+            );
+        }
+
+        public function __construct(
+            public string|null $message,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\GetCameraImage\Error\Error\Type>|string|null
+             */
+            public string|null $type,
+        ) {}
+    }
+}
+
+namespace Seam\Resources\ActionAttempt\GetCameraImage\Error\Error {
+    enum Type: string
+    {
+        case UNCATEGORIZED_ERROR = "uncategorized_error";
+        case ACTION_ATTEMPT_EXPIRED = "action_attempt_expired";
+        case IMAGE_NOT_FOUND = "image_not_found";
+        case IMAGE_EXPIRED = "image_expired";
+    }
+}
+
 namespace Seam\Resources\ActionAttempt\LockDoor {
     /**
      * Locking a door is pending.
@@ -1781,8 +2295,6 @@ namespace Seam\Resources\ActionAttempt\LockDoor {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1838,8 +2350,6 @@ namespace Seam\Resources\ActionAttempt\LockDoor {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -1899,8 +2409,6 @@ namespace Seam\Resources\ActionAttempt\LockDoor {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -2017,8 +2525,6 @@ namespace Seam\Resources\ActionAttempt\UnlockDoor {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -2074,8 +2580,6 @@ namespace Seam\Resources\ActionAttempt\UnlockDoor {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -2135,8 +2639,6 @@ namespace Seam\Resources\ActionAttempt\UnlockDoor {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -2253,8 +2755,6 @@ namespace Seam\Resources\ActionAttempt\ScanCredential {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -2307,8 +2807,6 @@ namespace Seam\Resources\ActionAttempt\ScanCredential {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -2365,8 +2863,6 @@ namespace Seam\Resources\ActionAttempt\ScanCredential {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -2594,7 +3090,7 @@ namespace Seam\Resources\ActionAttempt\ScanCredential\Success\Result {
 
         public function __construct(
             /**
-             * Access method for the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials). Supported values: `code`, `card`, `mobile_key`, `cloud_key`.
+             * Access method for the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials). Supported values: `code`, `card`, `mobile_key`, `cloud_key`, `qr_code`.
              *
              * @var value-of<\Seam\Resources\ActionAttempt\ScanCredential\Success\Result\AcsCredentialOnSeam\AccessMethod>|string|null
              */
@@ -3063,6 +3559,7 @@ namespace Seam\Resources\ActionAttempt\ScanCredential\Success\Result\AcsCredenti
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 
     enum ExternalType: string
@@ -3186,8 +3683,6 @@ namespace Seam\Resources\ActionAttempt\EncodeCredential {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -3240,8 +3735,6 @@ namespace Seam\Resources\ActionAttempt\EncodeCredential {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -3298,8 +3791,6 @@ namespace Seam\Resources\ActionAttempt\EncodeCredential {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -3406,7 +3897,7 @@ namespace Seam\Resources\ActionAttempt\EncodeCredential\Success {
 
         public function __construct(
             /**
-             * Access method for the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials). Supported values: `code`, `card`, `mobile_key`, `cloud_key`.
+             * Access method for the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials). Supported values: `code`, `card`, `mobile_key`, `cloud_key`, `qr_code`.
              *
              * @var value-of<\Seam\Resources\ActionAttempt\EncodeCredential\Success\Result\AccessMethod>|string|null
              */
@@ -3751,6 +4242,7 @@ namespace Seam\Resources\ActionAttempt\EncodeCredential\Success\Result {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 
     enum ExternalType: string
@@ -3871,8 +4363,6 @@ namespace Seam\Resources\ActionAttempt\ScanToAssignCredential {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -3926,8 +4416,6 @@ namespace Seam\Resources\ActionAttempt\ScanToAssignCredential {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -3985,8 +4473,6 @@ namespace Seam\Resources\ActionAttempt\ScanToAssignCredential {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -4093,7 +4579,7 @@ namespace Seam\Resources\ActionAttempt\ScanToAssignCredential\Success {
 
         public function __construct(
             /**
-             * Access method for the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials). Supported values: `code`, `card`, `mobile_key`, `cloud_key`.
+             * Access method for the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials). Supported values: `code`, `card`, `mobile_key`, `cloud_key`, `qr_code`.
              *
              * @var value-of<\Seam\Resources\ActionAttempt\ScanToAssignCredential\Success\Result\AccessMethod>|string|null
              */
@@ -4441,6 +4927,7 @@ namespace Seam\Resources\ActionAttempt\ScanToAssignCredential\Success\Result {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 
     enum ExternalType: string
@@ -4553,8 +5040,6 @@ namespace Seam\Resources\ActionAttempt\AssignCredential {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -4607,8 +5092,6 @@ namespace Seam\Resources\ActionAttempt\AssignCredential {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -4665,8 +5148,6 @@ namespace Seam\Resources\ActionAttempt\AssignCredential {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -4782,7 +5263,7 @@ namespace Seam\Resources\ActionAttempt\AssignCredential\Success {
              */
             public string|null $issued_at,
             /**
-             * Access method mode. Supported values: `code`, `card`, `mobile_key`, `cloud_key`.
+             * Access method mode. Supported values: `code`, `card`, `mobile_key`, `cloud_key`, `qr_code`.
              *
              * @var value-of<\Seam\Resources\ActionAttempt\AssignCredential\Success\Result\Mode>|string|null
              */
@@ -4808,7 +5289,7 @@ namespace Seam\Resources\ActionAttempt\AssignCredential\Success {
              */
             public string|null $client_session_token = null,
             /**
-             * The actual PIN code for code access methods.
+             * The PIN code for code access methods. Can be null until the access method is first issued. The PIN can change after that, for example when the access method is reissued on a new device, and the `access_method.reissued` event carries the new PIN.
              */
             public string|null $code = null,
             /**
@@ -4985,6 +5466,7 @@ namespace Seam\Resources\ActionAttempt\AssignCredential\Success\Result {
         case CARD = "card";
         case MOBILE_KEY = "mobile_key";
         case CLOUD_KEY = "cloud_key";
+        case QR_CODE = "qr_code";
     }
 }
 
@@ -5143,8 +5625,6 @@ namespace Seam\Resources\ActionAttempt\ResetSandboxWorkspace {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -5201,8 +5681,6 @@ namespace Seam\Resources\ActionAttempt\ResetSandboxWorkspace {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -5263,8 +5741,6 @@ namespace Seam\Resources\ActionAttempt\ResetSandboxWorkspace {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -5352,8 +5828,6 @@ namespace Seam\Resources\ActionAttempt\SetFanMode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -5409,8 +5883,6 @@ namespace Seam\Resources\ActionAttempt\SetFanMode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -5470,8 +5942,6 @@ namespace Seam\Resources\ActionAttempt\SetFanMode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -5559,8 +6029,6 @@ namespace Seam\Resources\ActionAttempt\SetHvacMode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -5616,8 +6084,6 @@ namespace Seam\Resources\ActionAttempt\SetHvacMode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -5677,8 +6143,6 @@ namespace Seam\Resources\ActionAttempt\SetHvacMode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -5767,8 +6231,6 @@ namespace Seam\Resources\ActionAttempt\ActivateClimatePreset {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -5825,8 +6287,6 @@ namespace Seam\Resources\ActionAttempt\ActivateClimatePreset {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -5887,8 +6347,6 @@ namespace Seam\Resources\ActionAttempt\ActivateClimatePreset {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -5977,8 +6435,6 @@ namespace Seam\Resources\ActionAttempt\ActivateWeeklyProgram {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6035,8 +6491,6 @@ namespace Seam\Resources\ActionAttempt\ActivateWeeklyProgram {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6097,8 +6551,6 @@ namespace Seam\Resources\ActionAttempt\ActivateWeeklyProgram {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6187,8 +6639,6 @@ namespace Seam\Resources\ActionAttempt\SimulateKeypadCodeEntry {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6245,8 +6695,6 @@ namespace Seam\Resources\ActionAttempt\SimulateKeypadCodeEntry {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6307,8 +6755,6 @@ namespace Seam\Resources\ActionAttempt\SimulateKeypadCodeEntry {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6397,8 +6843,6 @@ namespace Seam\Resources\ActionAttempt\SimulateManualLockViaKeypad {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6455,8 +6899,6 @@ namespace Seam\Resources\ActionAttempt\SimulateManualLockViaKeypad {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6517,8 +6959,6 @@ namespace Seam\Resources\ActionAttempt\SimulateManualLockViaKeypad {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6607,8 +7047,6 @@ namespace Seam\Resources\ActionAttempt\PushThermostatPrograms {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6665,8 +7103,6 @@ namespace Seam\Resources\ActionAttempt\PushThermostatPrograms {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6727,8 +7163,6 @@ namespace Seam\Resources\ActionAttempt\PushThermostatPrograms {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6816,8 +7250,6 @@ namespace Seam\Resources\ActionAttempt\ConfigureAutoLock {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6873,8 +7305,6 @@ namespace Seam\Resources\ActionAttempt\ConfigureAutoLock {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -6934,8 +7364,6 @@ namespace Seam\Resources\ActionAttempt\ConfigureAutoLock {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7024,8 +7452,6 @@ namespace Seam\Resources\ActionAttempt\ConvertAccessCodeToManaged {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7082,8 +7508,6 @@ namespace Seam\Resources\ActionAttempt\ConvertAccessCodeToManaged {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7144,8 +7568,6 @@ namespace Seam\Resources\ActionAttempt\ConvertAccessCodeToManaged {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7234,8 +7656,6 @@ namespace Seam\Resources\ActionAttempt\SetTemperatureControllerMode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7292,8 +7712,6 @@ namespace Seam\Resources\ActionAttempt\SetTemperatureControllerMode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7354,8 +7772,6 @@ namespace Seam\Resources\ActionAttempt\SetTemperatureControllerMode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7440,8 +7856,6 @@ namespace Seam\Resources\ActionAttempt\SyncAccessCodes {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7494,8 +7908,6 @@ namespace Seam\Resources\ActionAttempt\SyncAccessCodes {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7552,8 +7964,6 @@ namespace Seam\Resources\ActionAttempt\SyncAccessCodes {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7642,8 +8052,6 @@ namespace Seam\Resources\ActionAttempt\CreateAccessCode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7696,8 +8104,6 @@ namespace Seam\Resources\ActionAttempt\CreateAccessCode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7754,8 +8160,6 @@ namespace Seam\Resources\ActionAttempt\CreateAccessCode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7865,8 +8269,6 @@ namespace Seam\Resources\ActionAttempt\DeleteAccessCode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7919,8 +8321,6 @@ namespace Seam\Resources\ActionAttempt\DeleteAccessCode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -7977,8 +8377,6 @@ namespace Seam\Resources\ActionAttempt\DeleteAccessCode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -8067,8 +8465,6 @@ namespace Seam\Resources\ActionAttempt\UpdateAccessCode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -8121,8 +8517,6 @@ namespace Seam\Resources\ActionAttempt\UpdateAccessCode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -8179,8 +8573,6 @@ namespace Seam\Resources\ActionAttempt\UpdateAccessCode {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -8295,8 +8687,6 @@ namespace Seam\Resources\ActionAttempt\CreateNoiseThreshold {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -8350,8 +8740,6 @@ namespace Seam\Resources\ActionAttempt\CreateNoiseThreshold {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -8408,8 +8796,6 @@ namespace Seam\Resources\ActionAttempt\CreateNoiseThreshold {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -8520,8 +8906,6 @@ namespace Seam\Resources\ActionAttempt\DeleteNoiseThreshold {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -8575,8 +8959,6 @@ namespace Seam\Resources\ActionAttempt\DeleteNoiseThreshold {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -8633,8 +9015,6 @@ namespace Seam\Resources\ActionAttempt\DeleteNoiseThreshold {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -8724,8 +9104,6 @@ namespace Seam\Resources\ActionAttempt\UpdateNoiseThreshold {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -8779,8 +9157,6 @@ namespace Seam\Resources\ActionAttempt\UpdateNoiseThreshold {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
@@ -8837,8 +9213,6 @@ namespace Seam\Resources\ActionAttempt\UpdateNoiseThreshold {
              */
             string|null $action_attempt_id,
             /**
-             * Action attempt to track the status of locking a door.
-             *
              * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
              */
             string|null $action_type,
