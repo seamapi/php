@@ -48,6 +48,10 @@ namespace Seam\Resources {
                     => \Seam\Resources\ActionAttempt\AssignCredential::from_json(
                     $json,
                 ),
+                \Seam\Resources\ActionAttempt\ActionType::GET_QR_CODE
+                    => \Seam\Resources\ActionAttempt\GetQrCode::from_json(
+                    $json,
+                ),
                 \Seam\Resources\ActionAttempt\ActionType::RESET_SANDBOX_WORKSPACE
                     => \Seam\Resources\ActionAttempt\ResetSandboxWorkspace::from_json(
                     $json,
@@ -618,6 +622,69 @@ namespace Seam\Resources\ActionAttempt {
                 ),
                 \Seam\Resources\ActionAttempt\Status::ERROR
                     => \Seam\Resources\ActionAttempt\AssignCredential\Error::from_json(
+                    $json,
+                ),
+                default => new self(
+                    action_attempt_id: $json->action_attempt_id ?? null,
+                    action_type: $json->action_type ?? null,
+                    created_at: $json->created_at ?? null,
+                    status: $json->status ?? null,
+                ),
+            };
+        }
+
+        public function __construct(
+            /**
+             * ID of the action attempt.
+             */
+            string|null $action_attempt_id,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
+             */
+            string|null $action_type,
+            /**
+             * Date and time at which the action attempt was created.
+             */
+            string|null $created_at,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\Status>|string|null
+             */
+            string|null $status,
+        ) {
+            parent::__construct(
+                action_attempt_id: $action_attempt_id,
+                action_type: $action_type,
+                created_at: $created_at,
+                status: $status,
+            );
+        }
+    }
+
+    /**
+     * Getting the QR code of an access method is pending. Known status values use subclasses; unknown values use this base class and retain their raw discriminator.
+     */
+    class GetQrCode extends \Seam\Resources\ActionAttempt
+    {
+        public static function from_json(mixed $json): GetQrCode|null
+        {
+            if (!$json) {
+                return null;
+            }
+            $discriminant = is_string($json->status ?? null)
+                ? \Seam\Resources\ActionAttempt\Status::tryFrom($json->status)
+                : null;
+
+            return match ($discriminant) {
+                \Seam\Resources\ActionAttempt\Status::SUCCESS
+                    => \Seam\Resources\ActionAttempt\GetQrCode\Success::from_json(
+                    $json,
+                ),
+                \Seam\Resources\ActionAttempt\Status::PENDING
+                    => \Seam\Resources\ActionAttempt\GetQrCode\Pending::from_json(
+                    $json,
+                ),
+                \Seam\Resources\ActionAttempt\Status::ERROR
+                    => \Seam\Resources\ActionAttempt\GetQrCode\Error::from_json(
                     $json,
                 ),
                 default => new self(
@@ -1808,6 +1875,7 @@ namespace Seam\Resources\ActionAttempt {
         case ENCODE_CREDENTIAL = "ENCODE_CREDENTIAL";
         case SCAN_TO_ASSIGN_CREDENTIAL = "SCAN_TO_ASSIGN_CREDENTIAL";
         case ASSIGN_CREDENTIAL = "ASSIGN_CREDENTIAL";
+        case GET_QR_CODE = "GET_QR_CODE";
         case RESET_SANDBOX_WORKSPACE = "RESET_SANDBOX_WORKSPACE";
         case SET_FAN_MODE = "SET_FAN_MODE";
         case SET_HVAC_MODE = "SET_HVAC_MODE";
@@ -5594,6 +5662,245 @@ namespace Seam\Resources\ActionAttempt\AssignCredential\Error\Error {
         case UNCATEGORIZED_ERROR = "uncategorized_error";
         case ACTION_ATTEMPT_EXPIRED = "action_attempt_expired";
         case CREDENTIAL_NOT_FOUND = "credential_not_found";
+    }
+}
+
+namespace Seam\Resources\ActionAttempt\GetQrCode {
+    /**
+     * Getting the QR code of an access method is pending.
+     */
+    final class Success extends \Seam\Resources\ActionAttempt\GetQrCode
+    {
+        public static function from_json(mixed $json): Success|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                action_attempt_id: $json->action_attempt_id ?? null,
+                action_type: $json->action_type ?? null,
+                created_at: $json->created_at ?? null,
+                error: null,
+                result: isset($json->result)
+                    ? \Seam\Resources\ActionAttempt\GetQrCode\Success\Result::from_json(
+                        $json->result,
+                    )
+                    : null,
+                status: $json->status ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the action attempt.
+             */
+            string|null $action_attempt_id,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
+             */
+            string|null $action_type,
+            /**
+             * Date and time at which the action attempt was created.
+             */
+            string|null $created_at,
+            public null $error,
+            /**
+             * Result of getting the QR code of an access method.
+             */
+            public \Seam\Resources\ActionAttempt\GetQrCode\Success\Result|null $result,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\Status>|string|null
+             */
+            string|null $status,
+        ) {
+            parent::__construct(
+                action_attempt_id: $action_attempt_id,
+                action_type: $action_type,
+                created_at: $created_at,
+                status: $status,
+            );
+        }
+    }
+
+    /**
+     * Getting the QR code of an access method is pending.
+     */
+    final class Pending extends \Seam\Resources\ActionAttempt\GetQrCode
+    {
+        public static function from_json(mixed $json): Pending|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                action_attempt_id: $json->action_attempt_id ?? null,
+                action_type: $json->action_type ?? null,
+                created_at: $json->created_at ?? null,
+                error: null,
+                result: null,
+                status: $json->status ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the action attempt.
+             */
+            string|null $action_attempt_id,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
+             */
+            string|null $action_type,
+            /**
+             * Date and time at which the action attempt was created.
+             */
+            string|null $created_at,
+            public null $error,
+            /**
+             * Result of getting the QR code of an access method.
+             */
+            public null $result,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\Status>|string|null
+             */
+            string|null $status,
+        ) {
+            parent::__construct(
+                action_attempt_id: $action_attempt_id,
+                action_type: $action_type,
+                created_at: $created_at,
+                status: $status,
+            );
+        }
+    }
+
+    /**
+     * Getting the QR code of an access method is pending.
+     */
+    final class Error extends \Seam\Resources\ActionAttempt\GetQrCode
+    {
+        public static function from_json(mixed $json): Error|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                action_attempt_id: $json->action_attempt_id ?? null,
+                action_type: $json->action_type ?? null,
+                created_at: $json->created_at ?? null,
+                error: isset($json->error)
+                    ? \Seam\Resources\ActionAttempt\GetQrCode\Error\Error::from_json(
+                        $json->error,
+                    )
+                    : null,
+                result: null,
+                status: $json->status ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the action attempt.
+             */
+            string|null $action_attempt_id,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\ActionType>|string|null
+             */
+            string|null $action_type,
+            /**
+             * Date and time at which the action attempt was created.
+             */
+            string|null $created_at,
+            public \Seam\Resources\ActionAttempt\GetQrCode\Error\Error|null $error,
+            /**
+             * Result of getting the QR code of an access method.
+             */
+            public null $result,
+            /**
+             * @var value-of<\Seam\Resources\ActionAttempt\Status>|string|null
+             */
+            string|null $status,
+        ) {
+            parent::__construct(
+                action_attempt_id: $action_attempt_id,
+                action_type: $action_type,
+                created_at: $created_at,
+                status: $status,
+            );
+        }
+    }
+}
+
+namespace Seam\Resources\ActionAttempt\GetQrCode\Success {
+    /**
+     * Result of getting the QR code of an access method.
+     */
+    class Result
+    {
+        public static function from_json(mixed $json): Result|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                access_method_id: $json->access_method_id ?? null,
+                expires_at: $json->expires_at ?? null,
+                svg: $json->svg ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the access method that the QR code belongs to.
+             */
+            public string|null $access_method_id,
+            /**
+             * Date and time at which the QR code stops working. Request a new QR code shortly before then. Omitted when the QR code does not change, in which case you can print or email it.
+             */
+            public string|null $expires_at = null,
+            /**
+             * QR code as SVG markup, black on white, with a logo in the middle. Anyone who has it can open the door. Returned when you get the action attempt, for at most 10 minutes after it succeeds. Omitted when you list action attempts.
+             */
+            public string|null $svg = null,
+        ) {}
+    }
+}
+
+namespace Seam\Resources\ActionAttempt\GetQrCode\Error {
+    class Error
+    {
+        public static function from_json(mixed $json): Error|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                message: $json->message ?? null,
+                type: $json->type ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Detailed description of the error. Provides insights into the issue and potentially how to rectify it.
+             */
+            public string|null $message,
+            /**
+             * Error type to indicate that the QR code cannot be shown. The access method is not issued yet or was revoked, its Access Grant has ended, or the QR code that this action attempt returned has expired.
+             *
+             * @var value-of<\Seam\Resources\ActionAttempt\GetQrCode\Error\Error\Type>|string|null
+             */
+            public string|null $type,
+        ) {}
+    }
+}
+
+namespace Seam\Resources\ActionAttempt\GetQrCode\Error\Error {
+    enum Type: string
+    {
+        case UNCATEGORIZED_ERROR = "uncategorized_error";
+        case ACTION_ATTEMPT_EXPIRED = "action_attempt_expired";
+        case QR_CODE_UNAVAILABLE = "qr_code_unavailable";
     }
 }
 

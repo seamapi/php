@@ -161,6 +161,41 @@ class AccessMethodsClient
     }
 
     /**
+     * Gets the current QR code of a specified `qr_code` access method. Returns an [action attempt](https://www.seam.co/docs/core-concepts/action-attempts) whose result contains the QR code as an SVG image.
+     *
+     * @param string $access_method_id ID of the `qr_code` access method whose QR code to get.
+     * @param bool|array|null $wait_for_action_attempt Whether to wait for the action attempt to finish, optionally with timeout and polling_interval in seconds. Defaults to the value set on the client.
+     * @return ActionAttempt OK
+     */
+    public function get_qr_code(
+        string $access_method_id,
+        bool|array|null $wait_for_action_attempt = null,
+    ): ActionAttempt {
+        $request_payload = [];
+
+        $request_payload["access_method_id"] = $access_method_id;
+
+        $res = Body::decode(
+            $this->client->request("POST", "/access_methods/get_qr_code", [
+                "json" => (object) $request_payload,
+            ]),
+        );
+
+        return ResolveActionAttempt::resolve_action_attempt(
+            ActionAttempt::from_json(
+                Body::read(
+                    $res,
+                    "action_attempt",
+                    "/access_methods/get_qr_code",
+                ),
+            ),
+            $this->client,
+            $wait_for_action_attempt ??
+                $this->defaults["wait_for_action_attempt"],
+        );
+    }
+
+    /**
      * Gets all related resources for one or more Access Methods.
      *
      * @param list<string> $access_method_ids IDs of the access methods that you want to get along with their related resources.
