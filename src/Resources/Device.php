@@ -3565,6 +3565,7 @@ namespace Seam\Resources\Device\Properties {
                 return null;
             }
             return new self(
+                camera_name: $json->camera_name ?? null,
                 device_name: $json->device_name ?? null,
                 firmware_version: $json->firmware_version ?? null,
                 model: $json->model ?? null,
@@ -3572,6 +3573,10 @@ namespace Seam\Resources\Device\Properties {
         }
 
         public function __construct(
+            /**
+             * Name given to the camera when it was connected to Seam.
+             */
+            public string|null $camera_name = null,
             /**
              * Device name configured on the camera.
              */

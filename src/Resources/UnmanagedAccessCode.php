@@ -376,10 +376,6 @@ namespace Seam\Resources\UnmanagedAccessCode {
                     => \Seam\Resources\UnmanagedAccessCode\Warnings\TimeFrameAdjustedForUnknownTimeZone::from_json(
                     $json,
                 ),
-                \Seam\Resources\UnmanagedAccessCode\Warnings\WarningCode::EXTERNAL_MODIFICATION_IN_EFFECT
-                    => \Seam\Resources\UnmanagedAccessCode\Warnings\ExternalModificationInEffect::from_json(
-                    $json,
-                ),
                 \Seam\Resources\UnmanagedAccessCode\Warnings\WarningCode::DELAY_IN_SETTING_ON_DEVICE
                     => \Seam\Resources\UnmanagedAccessCode\Warnings\DelayInSettingOnDevice::from_json(
                     $json,
@@ -1852,70 +1848,6 @@ namespace Seam\Resources\UnmanagedAccessCode\Warnings {
     }
 
     /**
-     * Code was modified or removed externally after Seam successfully set it on the device. External modification is allowed for this code, so the externally modified state is being honored.
-     */
-    final class ExternalModificationInEffect extends
-        \Seam\Resources\UnmanagedAccessCode\Warnings
-    {
-        public static function from_json(
-            mixed $json,
-        ): ExternalModificationInEffect|null {
-            if (!$json) {
-                return null;
-            }
-            return new self(
-                message: $json->message ?? null,
-                warning_code: $json->warning_code ?? null,
-                change_type: $json->change_type ?? null,
-                created_at: $json->created_at ?? null,
-                modified_fields: array_map(
-                    fn(
-                        $m,
-                    ) => \Seam\Resources\UnmanagedAccessCode\Warnings\ExternalModificationInEffect\ModifiedFields::from_json(
-                        $m,
-                    ),
-                    $json->modified_fields ?? [],
-                ),
-            );
-        }
-
-        public function __construct(
-            /**
-             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
-             */
-            string|null $message,
-            /**
-             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
-             *
-             * @var value-of<\Seam\Resources\UnmanagedAccessCode\Warnings\WarningCode>|string|null
-             */
-            string|null $warning_code,
-            /**
-             * Indicates the type of external modification. `modified` means the code's PIN or schedule was changed. `removed` means the code was deleted from the device. `deactivated` means the code is still on the device but was disabled or suspended.
-             *
-             * @var value-of<\Seam\Resources\UnmanagedAccessCode\Warnings\ExternalModificationInEffect\ChangeType>|string|null
-             */
-            public string|null $change_type = null,
-            /**
-             * Date and time at which Seam created the warning.
-             */
-            string|null $created_at = null,
-            /**
-             * List of fields that were changed externally, with their previous and new values.
-             *
-             * @var list<\Seam\Resources\UnmanagedAccessCode\Warnings\ExternalModificationInEffect\ModifiedFields>|null
-             */
-            public array|null $modified_fields = null,
-        ) {
-            parent::__construct(
-                created_at: $created_at,
-                message: $message,
-                warning_code: $warning_code,
-            );
-        }
-    }
-
-    /**
      * Delay in setting code on device.
      */
     final class DelayInSettingOnDevice extends
@@ -2353,7 +2285,6 @@ namespace Seam\Resources\UnmanagedAccessCode\Warnings {
     {
         case CODE_ROTATES_PERIODICALLY = "code_rotates_periodically";
         case TIME_FRAME_ADJUSTED_FOR_UNKNOWN_TIME_ZONE = "time_frame_adjusted_for_unknown_time_zone";
-        case EXTERNAL_MODIFICATION_IN_EFFECT = "external_modification_in_effect";
         case DELAY_IN_SETTING_ON_DEVICE = "delay_in_setting_on_device";
         case DELAY_IN_REMOVING_FROM_DEVICE = "delay_in_removing_from_device";
         case DELAY_IN_ISSUING = "delay_in_issuing";
@@ -2364,47 +2295,5 @@ namespace Seam\Resources\UnmanagedAccessCode\Warnings {
         case BEING_DELETED = "being_deleted";
         case DEVICE_UNREACHABLE_FOR_EXTENDED_PERIOD = "device_unreachable_for_extended_period";
         case UNKNOWN_ISSUE_WITH_ACCESS_CODE = "unknown_issue_with_access_code";
-    }
-}
-
-namespace Seam\Resources\UnmanagedAccessCode\Warnings\ExternalModificationInEffect {
-    /**
-     * List of fields that were changed externally, with their previous and new values.
-     */
-    class ModifiedFields
-    {
-        public static function from_json(mixed $json): ModifiedFields|null
-        {
-            if (!$json) {
-                return null;
-            }
-            return new self(
-                field: $json->field ?? null,
-                from: $json->from ?? null,
-                to: $json->to ?? null,
-            );
-        }
-
-        public function __construct(
-            /**
-             * The name of the field that was changed (e.g. `code`, `starts_at`, `ends_at`).
-             */
-            public string|null $field,
-            /**
-             * The previous value of the field.
-             */
-            public string|null $from,
-            /**
-             * The new value of the field.
-             */
-            public string|null $to,
-        ) {}
-    }
-
-    enum ChangeType: string
-    {
-        case MODIFIED = "modified";
-        case REMOVED = "removed";
-        case DEACTIVATED = "deactivated";
     }
 }

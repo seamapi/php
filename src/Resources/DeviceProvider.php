@@ -256,7 +256,7 @@ namespace Seam\Resources\DeviceProvider {
         case HAYWARD_OMNILOGIC = "hayward_omnilogic";
         case JANDY_IAQUALINK = "jandy_iaqualink";
         case PENTAIR_INTELLICENTER = "pentair_intellicenter";
-        case HIKVISION = "hikvision";
+        case HIKVISION_TERMINAL = "hikvision_terminal";
         case HIKVISION_CAMERA = "hikvision_camera";
         case TUYA = "tuya";
     }

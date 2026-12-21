@@ -72,6 +72,8 @@ class CamerasLiveViewsClient
      *
      * Returns a 422 error when the camera's media settings prevent browser playback. Retrying does not help until the camera's settings change. The error type is `camera_has_no_supported_video_codec` when the camera has no H.264 video stream, or `camera_audio_codec_unsupported` when you requested audio and the camera's audio codec cannot be played in a browser. In the second case, you can create a new live view session without audio.
      *
+     * Also returns a 422 error with the type `camera_stream_login_rejected` when the camera rejects the username and password for its video stream. The camera may be temporarily blocking logins after failed attempts, or its RTSP authentication settings or stream password may need to be updated.
+     *
      * @param string $camera_live_view_session_id ID of the camera live view session.
      * @param string $sdp_offer WebRTC SDP offer from the viewer, limited to 64 KiB of UTF-8 data.
      * @param string $token Token returned when the camera live view session was created.
