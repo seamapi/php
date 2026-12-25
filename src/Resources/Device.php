@@ -880,6 +880,11 @@ namespace Seam\Resources\Device {
                         $json->hikvision_camera_metadata,
                     )
                     : null,
+                hikvision_nvr_metadata: isset($json->hikvision_nvr_metadata)
+                    ? \Seam\Resources\Device\Properties\HikvisionNvrMetadata::from_json(
+                        $json->hikvision_nvr_metadata,
+                    )
+                    : null,
                 honeywell_resideo_metadata: isset(
                     $json->honeywell_resideo_metadata,
                 )
@@ -1340,6 +1345,10 @@ namespace Seam\Resources\Device {
              */
             public \Seam\Resources\Device\Properties\HikvisionCameraMetadata|null $hikvision_camera_metadata = null,
             /**
+             * Metadata for a camera recorded by a Hikvision NVR.
+             */
+            public \Seam\Resources\Device\Properties\HikvisionNvrMetadata|null $hikvision_nvr_metadata = null,
+            /**
              * Metadata for a Honeywell Resideo device.
              */
             public \Seam\Resources\Device\Properties\HoneywellResideoMetadata|null $honeywell_resideo_metadata = null,
@@ -1786,6 +1795,10 @@ namespace Seam\Resources\Device {
                     => \Seam\Resources\Device\Warnings\ServiceMode::from_json(
                     $json,
                 ),
+                \Seam\Resources\Device\Warnings\WarningCode::WATER_NOT_CIRCULATING
+                    => \Seam\Resources\Device\Warnings\WaterNotCirculating::from_json(
+                    $json,
+                ),
                 \Seam\Resources\Device\Warnings\WarningCode::PROVIDER_ISSUE
                     => \Seam\Resources\Device\Warnings\ProviderIssue::from_json(
                     $json,
@@ -1908,6 +1921,7 @@ namespace Seam\Resources\Device {
         case ARLO_CAMERA = "arlo_camera";
         case REOLINK_CAMERA = "reolink_camera";
         case HIKVISION_CAMERA = "hikvision_camera";
+        case HIKVISION_NVR_CAMERA = "hikvision_nvr_camera";
         case UNIFI_PROTECT_CAMERA = "unifi_protect_camera";
         case SONOS_SPEAKER = "sonos_speaker";
         case ALERTIFY_SENSOR = "alertify_sensor";
@@ -3589,6 +3603,64 @@ namespace Seam\Resources\Device\Properties {
              * Model reported by the Hikvision camera.
              */
             public string|null $model = null,
+        ) {}
+    }
+
+    /**
+     * Metadata for a camera recorded by a Hikvision NVR.
+     */
+    class HikvisionNvrMetadata
+    {
+        public static function from_json(mixed $json): HikvisionNvrMetadata|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                camera_ip_address: $json->camera_ip_address ?? null,
+                camera_model: $json->camera_model ?? null,
+                camera_serial_number: $json->camera_serial_number ?? null,
+                channel_id: $json->channel_id ?? null,
+                channel_name: $json->channel_name ?? null,
+                nvr_model: $json->nvr_model ?? null,
+                nvr_name: $json->nvr_name ?? null,
+                nvr_serial_number: $json->nvr_serial_number ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * IP address of the camera on this channel, as reported by the NVR.
+             */
+            public string|null $camera_ip_address = null,
+            /**
+             * Model of the camera on this channel, as reported by the NVR.
+             */
+            public string|null $camera_model = null,
+            /**
+             * Serial number of the camera on this channel, as reported by the NVR.
+             */
+            public string|null $camera_serial_number = null,
+            /**
+             * ID of the NVR video channel this camera is on.
+             */
+            public string|null $channel_id = null,
+            /**
+             * Name of the video channel configured on the NVR.
+             */
+            public string|null $channel_name = null,
+            /**
+             * Model of the Hikvision NVR.
+             */
+            public string|null $nvr_model = null,
+            /**
+             * Name given to the NVR when it was connected to Seam.
+             */
+            public string|null $nvr_name = null,
+            /**
+             * Serial number of the Hikvision NVR that records this camera.
+             */
+            public string|null $nvr_serial_number = null,
         ) {}
     }
 
@@ -7461,6 +7533,47 @@ namespace Seam\Resources\Device\Warnings {
     }
 
     /**
+     * Indicates that heating is on but the pool or spa water is not circulating, so the heater cannot heat it. The warning clears once the water circulates or heating is turned off. To have Seam start circulation when you request heating, pass `will_start_circulation` to `/pools/heat`.
+     */
+    final class WaterNotCirculating extends \Seam\Resources\Device\Warnings
+    {
+        public static function from_json(mixed $json): WaterNotCirculating|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             *
+             * @var value-of<\Seam\Resources\Device\Warnings\WarningCode>|string|null
+             */
+            string|null $warning_code,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                message: $message,
+                warning_code: $warning_code,
+            );
+        }
+    }
+
+    /**
      * Indicates a provider-specific issue that may affect device functionality.
      */
     final class ProviderIssue extends \Seam\Resources\Device\Warnings
@@ -7878,6 +7991,7 @@ namespace Seam\Resources\Device\Warnings {
         case TWO_N_DEVICE_MISSING_TIMEZONE = "two_n_device_missing_timezone";
         case HUB_REQUIRED_FOR_ADDITIONAL_CAPABILITIES = "hub_required_for_additional_capabilities";
         case SERVICE_MODE = "service_mode";
+        case WATER_NOT_CIRCULATING = "water_not_circulating";
         case PROVIDER_ISSUE = "provider_issue";
         case KEYNEST_UNSUPPORTED_LOCKER = "keynest_unsupported_locker";
         case ACCESSORY_KEYPAD_SETUP_REQUIRED = "accessory_keypad_setup_required";

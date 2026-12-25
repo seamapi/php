@@ -28,11 +28,12 @@ class PoolsClient
     }
 
     /**
-     * Requests heating of specified pool or spa water to a set point. The set point must be within the range reported by the device's `properties.min_heating_set_point_*` and `properties.max_heating_set_point_*` fields. The returned action attempt stays `pending` until the pool controller reports the requested state back, and fails with `temperature_setting_not_confirmed` if it never does. To check whether the water supports temperature control, use `device.can_control_temperature`.
+     * Requests heating of specified pool or spa water to a set point. The set point must be within the range reported by the device's `properties.min_heating_set_point_*` and `properties.max_heating_set_point_*` fields. The returned action attempt stays `pending` until the pool controller reports the requested state back, and fails with `temperature_setting_not_confirmed` if it never does. To check whether the water supports temperature control, use `device.can_control_temperature`. While heating is on and the water is not circulating, the device carries a `water_not_circulating` warning, because the heater cannot heat water that is not flowing through it.
      *
      * @param string $device_id ID of the device for the pool or spa water that you want to heat.
      * @param float $heating_set_point_celsius Target water temperature in °C. Provide exactly one of `heating_set_point_celsius` and `heating_set_point_fahrenheit`.
      * @param float $heating_set_point_fahrenheit Target water temperature in °F. Provide exactly one of `heating_set_point_celsius` and `heating_set_point_fahrenheit`.
+     * @param bool $will_start_circulation Indicates whether Seam starts water circulation if the water is not circulating when heating is requested. A heater only heats water that is flowing through it. Seam asks the pool controller to stop the circulation that it started once the water reaches the set point, heating is turned off, or 72 hours pass, and never stops circulation that it did not start. If the controller is offline, Seam sends the stop when it reconnects. Seam starts circulation only when it handles this request; if circulation stops later, Seam does not start it again. Not every pool or spa supports this: the request fails with `start_circulation_not_supported` if Seam cannot start circulation for the water.
      * @param bool|array|null $wait_for_action_attempt Whether to wait for the action attempt to finish, optionally with timeout and polling_interval in seconds. Defaults to the value set on the client.
      * @return ActionAttempt OK
      */
@@ -40,6 +41,7 @@ class PoolsClient
         string $device_id,
         ?float $heating_set_point_celsius = null,
         ?float $heating_set_point_fahrenheit = null,
+        ?bool $will_start_circulation = null,
         bool|array|null $wait_for_action_attempt = null,
     ): ActionAttempt {
         $request_payload = [];
@@ -54,6 +56,11 @@ class PoolsClient
             $request_payload[
                 "heating_set_point_fahrenheit"
             ] = $heating_set_point_fahrenheit;
+        }
+        if ($will_start_circulation !== null) {
+            $request_payload[
+                "will_start_circulation"
+            ] = $will_start_circulation;
         }
 
         $res = Body::decode(
