@@ -346,6 +346,10 @@ namespace Seam\Resources\UnmanagedAccessGrant {
                     => \Seam\Resources\UnmanagedAccessGrant\Warnings\MobileKeyWithheld::from_json(
                     $json,
                 ),
+                \Seam\Resources\UnmanagedAccessGrant\Warnings\WarningCode::CREDENTIAL_CAPACITY_REACHED
+                    => \Seam\Resources\UnmanagedAccessGrant\Warnings\CredentialCapacityReached::from_json(
+                    $json,
+                ),
                 default => new self(
                     created_at: $json->created_at ?? null,
                     message: $json->message ?? null,
@@ -1179,6 +1183,54 @@ namespace Seam\Resources\UnmanagedAccessGrant\Warnings {
         }
     }
 
+    /**
+     * Indicates that Seam cannot issue one of this access grant's access methods because the user already holds as many credentials of that kind as the access system allows, and Seam cannot safely replace the existing one. The access method carries an `access_not_provisioned` error with the reason. The other access methods are not affected. This warning clears automatically once the access method is issued.
+     */
+    final class CredentialCapacityReached extends
+        \Seam\Resources\UnmanagedAccessGrant\Warnings
+    {
+        public static function from_json(
+            mixed $json,
+        ): CredentialCapacityReached|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                access_method_id: $json->access_method_id ?? null,
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * ID of the access method that Seam cannot issue.
+             */
+            public string|null $access_method_id,
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             *
+             * @var value-of<\Seam\Resources\UnmanagedAccessGrant\Warnings\WarningCode>|string|null
+             */
+            string|null $warning_code,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                message: $message,
+                warning_code: $warning_code,
+            );
+        }
+    }
+
     enum WarningCode: string
     {
         case BEING_DELETED = "being_deleted";
@@ -1190,6 +1242,7 @@ namespace Seam\Resources\UnmanagedAccessGrant\Warnings {
         case DEVICE_TIME_CONSTRAINTS_VIOLATED = "device_time_constraints_violated";
         case ACCESS_REVOKED = "access_revoked";
         case MOBILE_KEY_WITHHELD = "mobile_key_withheld";
+        case CREDENTIAL_CAPACITY_REACHED = "credential_capacity_reached";
     }
 }
 

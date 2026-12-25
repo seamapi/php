@@ -569,6 +569,10 @@ namespace Seam\Resources\UnmanagedDevice {
                     => \Seam\Resources\UnmanagedDevice\Warnings\ServiceMode::from_json(
                     $json,
                 ),
+                \Seam\Resources\UnmanagedDevice\Warnings\WarningCode::WATER_NOT_CIRCULATING
+                    => \Seam\Resources\UnmanagedDevice\Warnings\WaterNotCirculating::from_json(
+                    $json,
+                ),
                 \Seam\Resources\UnmanagedDevice\Warnings\WarningCode::PROVIDER_ISSUE
                     => \Seam\Resources\UnmanagedDevice\Warnings\ProviderIssue::from_json(
                     $json,
@@ -691,6 +695,7 @@ namespace Seam\Resources\UnmanagedDevice {
         case ARLO_CAMERA = "arlo_camera";
         case REOLINK_CAMERA = "reolink_camera";
         case HIKVISION_CAMERA = "hikvision_camera";
+        case HIKVISION_NVR_CAMERA = "hikvision_nvr_camera";
         case UNIFI_PROTECT_CAMERA = "unifi_protect_camera";
         case SONOS_SPEAKER = "sonos_speaker";
         case ALERTIFY_SENSOR = "alertify_sensor";
@@ -2573,6 +2578,48 @@ namespace Seam\Resources\UnmanagedDevice\Warnings {
     }
 
     /**
+     * Indicates that heating is on but the pool or spa water is not circulating, so the heater cannot heat it. The warning clears once the water circulates or heating is turned off. To have Seam start circulation when you request heating, pass `will_start_circulation` to `/pools/heat`.
+     */
+    final class WaterNotCirculating extends
+        \Seam\Resources\UnmanagedDevice\Warnings
+    {
+        public static function from_json(mixed $json): WaterNotCirculating|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                message: $json->message ?? null,
+                warning_code: $json->warning_code ?? null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which Seam created the warning.
+             */
+            string|null $created_at,
+            /**
+             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
+             */
+            string|null $message,
+            /**
+             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
+             *
+             * @var value-of<\Seam\Resources\UnmanagedDevice\Warnings\WarningCode>|string|null
+             */
+            string|null $warning_code,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                message: $message,
+                warning_code: $warning_code,
+            );
+        }
+    }
+
+    /**
      * Indicates a provider-specific issue that may affect device functionality.
      */
     final class ProviderIssue extends \Seam\Resources\UnmanagedDevice\Warnings
@@ -2994,6 +3041,7 @@ namespace Seam\Resources\UnmanagedDevice\Warnings {
         case TWO_N_DEVICE_MISSING_TIMEZONE = "two_n_device_missing_timezone";
         case HUB_REQUIRED_FOR_ADDITIONAL_CAPABILITIES = "hub_required_for_additional_capabilities";
         case SERVICE_MODE = "service_mode";
+        case WATER_NOT_CIRCULATING = "water_not_circulating";
         case PROVIDER_ISSUE = "provider_issue";
         case KEYNEST_UNSUPPORTED_LOCKER = "keynest_unsupported_locker";
         case ACCESSORY_KEYPAD_SETUP_REQUIRED = "accessory_keypad_setup_required";

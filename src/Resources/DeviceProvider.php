@@ -258,6 +258,7 @@ namespace Seam\Resources\DeviceProvider {
         case PENTAIR_INTELLICENTER = "pentair_intellicenter";
         case HIKVISION_TERMINAL = "hikvision_terminal";
         case HIKVISION_CAMERA = "hikvision_camera";
+        case HIKVISION_NVR = "hikvision_nvr";
         case TUYA = "tuya";
     }
 }
