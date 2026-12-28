@@ -266,10 +266,6 @@ namespace Seam\Resources\UnmanagedAccessMethod {
                     => \Seam\Resources\UnmanagedAccessMethod\Warnings\BeingDeleted::from_json(
                     $json,
                 ),
-                \Seam\Resources\UnmanagedAccessMethod\Warnings\WarningCode::UPDATING_ACCESS_TIMES
-                    => \Seam\Resources\UnmanagedAccessMethod\Warnings\UpdatingAccessTimes::from_json(
-                    $json,
-                ),
                 \Seam\Resources\UnmanagedAccessMethod\Warnings\WarningCode::PULLED_BACKUP_ACCESS_CODE
                     => \Seam\Resources\UnmanagedAccessMethod\Warnings\PulledBackupAccessCode::from_json(
                     $json,
@@ -896,48 +892,6 @@ namespace Seam\Resources\UnmanagedAccessMethod\Warnings {
     }
 
     /**
-     * Indicates that the access times for this [access method](https://www.seam.co/docs/use-cases/granting-access/creating-an-access-grant) are being updated.
-     */
-    final class UpdatingAccessTimes extends
-        \Seam\Resources\UnmanagedAccessMethod\Warnings
-    {
-        public static function from_json(mixed $json): UpdatingAccessTimes|null
-        {
-            if (!$json) {
-                return null;
-            }
-            return new self(
-                created_at: $json->created_at ?? null,
-                message: $json->message ?? null,
-                warning_code: $json->warning_code ?? null,
-            );
-        }
-
-        public function __construct(
-            /**
-             * Date and time at which Seam created the warning.
-             */
-            string|null $created_at,
-            /**
-             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
-             */
-            string|null $message,
-            /**
-             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
-             *
-             * @var value-of<\Seam\Resources\UnmanagedAccessMethod\Warnings\WarningCode>|string|null
-             */
-            string|null $warning_code,
-        ) {
-            parent::__construct(
-                created_at: $created_at,
-                message: $message,
-                warning_code: $warning_code,
-            );
-        }
-    }
-
-    /**
      * Indicates that all attempts to create an access code on this device before the start time failed and a backup access code was used to ensure access was provided in time.
      */
     final class PulledBackupAccessCode extends
@@ -1212,7 +1166,6 @@ namespace Seam\Resources\UnmanagedAccessMethod\Warnings {
     enum WarningCode: string
     {
         case BEING_DELETED = "being_deleted";
-        case UPDATING_ACCESS_TIMES = "updating_access_times";
         case PULLED_BACKUP_ACCESS_CODE = "pulled_backup_access_code";
         case DELAY_IN_ISSUING = "delay_in_issuing";
         case USER_IDENTITY_MISSING_EMAIL_ADDRESS = "user_identity_missing_email_address";
