@@ -322,10 +322,6 @@ namespace Seam\Resources\UnmanagedAccessGrant {
                     => \Seam\Resources\UnmanagedAccessGrant\Warnings\OverprovisionedAccess::from_json(
                     $json,
                 ),
-                \Seam\Resources\UnmanagedAccessGrant\Warnings\WarningCode::UPDATING_ACCESS_TIMES
-                    => \Seam\Resources\UnmanagedAccessGrant\Warnings\UpdatingAccessTimes::from_json(
-                    $json,
-                ),
                 \Seam\Resources\UnmanagedAccessGrant\Warnings\WarningCode::REQUESTED_CODE_UNAVAILABLE
                     => \Seam\Resources\UnmanagedAccessGrant\Warnings\RequestedCodeUnavailable::from_json(
                     $json,
@@ -880,55 +876,6 @@ namespace Seam\Resources\UnmanagedAccessGrant\Warnings {
     }
 
     /**
-     * Indicates that the access times for this [access grant](https://www.seam.co/docs/use-cases/granting-access) are being updated.
-     */
-    final class UpdatingAccessTimes extends
-        \Seam\Resources\UnmanagedAccessGrant\Warnings
-    {
-        public static function from_json(mixed $json): UpdatingAccessTimes|null
-        {
-            if (!$json) {
-                return null;
-            }
-            return new self(
-                access_method_ids: $json->access_method_ids ?? null,
-                created_at: $json->created_at ?? null,
-                message: $json->message ?? null,
-                warning_code: $json->warning_code ?? null,
-            );
-        }
-
-        public function __construct(
-            /**
-             * IDs of the access methods being updated.
-             *
-             * @var list<string>|null
-             */
-            public array|null $access_method_ids,
-            /**
-             * Date and time at which Seam created the warning.
-             */
-            string|null $created_at,
-            /**
-             * Detailed description of the warning. Provides insights into the issue and potentially how to rectify it.
-             */
-            string|null $message,
-            /**
-             * Unique identifier of the type of warning. Enables quick recognition and categorization of the issue.
-             *
-             * @var value-of<\Seam\Resources\UnmanagedAccessGrant\Warnings\WarningCode>|string|null
-             */
-            string|null $warning_code,
-        ) {
-            parent::__construct(
-                created_at: $created_at,
-                message: $message,
-                warning_code: $warning_code,
-            );
-        }
-    }
-
-    /**
      * Indicates that the requested PIN code could not be used, so a different code was assigned. For example, the code was already in use on a device, or the access system rejected it because it did not meet its PIN rules.
      */
     final class RequestedCodeUnavailable extends
@@ -1236,7 +1183,6 @@ namespace Seam\Resources\UnmanagedAccessGrant\Warnings {
         case BEING_DELETED = "being_deleted";
         case UNDERPROVISIONED_ACCESS = "underprovisioned_access";
         case OVERPROVISIONED_ACCESS = "overprovisioned_access";
-        case UPDATING_ACCESS_TIMES = "updating_access_times";
         case REQUESTED_CODE_UNAVAILABLE = "requested_code_unavailable";
         case DEVICE_DOES_NOT_SUPPORT_ACCESS_CODES = "device_does_not_support_access_codes";
         case DEVICE_TIME_CONSTRAINTS_VIOLATED = "device_time_constraints_violated";
