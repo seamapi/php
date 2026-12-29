@@ -151,7 +151,7 @@ namespace Seam\Resources {
              */
             public string|null $code = null,
             /**
-             * Date and time at which the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials) validity ends, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Must be a time in the future and after `starts_at`.
+             * Date and time at which the access system stops honoring the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials), in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Omitted when the access system enforces no end time on the credential itself. For a credential that belongs to an access grant, the access grant's `starts_at` and `ends_at` decide when access starts and ends.
              */
             public string|null $ends_at = null,
             /**
@@ -193,7 +193,7 @@ namespace Seam\Resources {
              */
             public string|null $parent_acs_credential_id = null,
             /**
-             * Date and time at which the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials) validity starts, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
+             * Date and time at which the access system starts honoring the [credential](https://www.seam.co/docs/low-level-apis/access-systems/managing-credentials), in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Omitted when the access system enforces no start time on the credential itself. For a credential that belongs to an access grant, the access grant's `starts_at` and `ends_at` decide when access starts and ends.
              */
             public string|null $starts_at = null,
             /**

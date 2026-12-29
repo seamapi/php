@@ -64,10 +64,10 @@ class AcsCredentialsClient
      * @param mixed $assa_abloy_vostio_metadata Vostio-specific metadata for the new credential.
      * @param string $code Access (PIN) code for the new credential. There may be manufacturer-specific code restrictions. For details, see the applicable [device or system integration guide](https://www.seam.co/docs/device-and-system-integration-guides).
      * @param string $credential_manager_acs_system_id ACS system ID of the credential manager for the new credential.
-     * @param string $ends_at Date and time at which the validity of the new credential ends, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Must be a time in the future and after `starts_at`.
+     * @param string $ends_at Date and time at which the validity of the new credential ends, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Must be a time in the future and after `starts_at`. Not supported on access systems that enforce no time window on the credential itself: to set when access starts and ends there, use an access grant.
      * @param bool $is_multi_phone_sync_credential Indicates whether the new credential is a [multi-phone sync credential](https://www.seam.co/docs/capability-guides/mobile-access/issuing-mobile-credentials-from-an-access-control-system#what-are-multi-phone-sync-credentials).
      * @param mixed $salto_space_metadata Salto Space-specific metadata for the new credential.
-     * @param string $starts_at Date and time at which the validity of the new credential starts, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
+     * @param string $starts_at Date and time at which the validity of the new credential starts, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. Not supported on access systems that enforce no time window on the credential itself: to set when access starts and ends there, use an access grant.
      * @param string $user_identity_id ID of the user identity to whom the new credential belongs. You must provide either `acs_user_id` or the combination of `user_identity_id` and `acs_system_id`. If the access system contains a user with the same `email_address` or `phone_number` as the user identity that you specify, they are linked, and the credential belongs to the access system user. If the access system does not have a corresponding user, one is created.
      * @param mixed $visionline_metadata Visionline-specific metadata for the new credential.
      * @return AcsCredential OK
