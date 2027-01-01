@@ -69,7 +69,7 @@ class PoolsSchedulesClient
     }
 
     /**
-     * Deletes a specified pool schedule. If the schedule is active, Seam turns the heating off right away unless another schedule is active. A client session for a customer can delete only the pool schedules that it created.
+     * Deletes a specified pool schedule. If the schedule is active, Seam turns the heating off right away unless another schedule is active. A client session for a customer can delete only the pool schedules that it created. A pool schedule that a reservation automation created follows its reservation and cannot be deleted.
      *
      * @param string $pool_schedule_id ID of the pool schedule that you want to delete.
      * @return void OK
@@ -157,7 +157,7 @@ class PoolsSchedulesClient
     }
 
     /**
-     * Updates a specified pool schedule. Seam applies the change to the pool or spa right away if it affects the heating now. A client session for a customer can update only the pool schedules that it created.
+     * Updates a specified pool schedule. Seam applies the change to the pool or spa right away if it affects the heating now. A client session for a customer can update only the pool schedules that it created. A pool schedule that a reservation automation created follows its reservation and cannot be updated.
      *
      * @param string $pool_schedule_id ID of the pool schedule that you want to update.
      * @param string $ends_at Date and time at which Seam stops heating for this schedule, in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
