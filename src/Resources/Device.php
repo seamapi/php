@@ -1914,6 +1914,7 @@ namespace Seam\Resources\Device {
         case NEXIA_THERMOSTAT = "nexia_thermostat";
         case MYSA_THERMOSTAT = "mysa_thermostat";
         case SMARTTHINGS_THERMOSTAT = "smartthings_thermostat";
+        case TUYA_THERMOSTAT = "tuya_thermostat";
         case IOS_PHONE = "ios_phone";
         case ANDROID_PHONE = "android_phone";
         case RING_CAMERA = "ring_camera";

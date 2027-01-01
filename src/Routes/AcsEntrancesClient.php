@@ -52,34 +52,6 @@ class AcsEntrancesClient
     }
 
     /**
-     * Grants a specified [access system user](https://www.seam.co/docs/low-level-apis/access-systems/user-management) access to a specified [access system entrance](https://www.seam.co/docs/low-level-apis/access-systems/retrieving-entrance-details).
-     *
-     * @param string $acs_entrance_id ID of the entrance to which you want to grant an access system user access.
-     * @param string $acs_user_id ID of the access system user to whom you want to grant access to an entrance. You can only provide one of acs_user_id or user_identity_id.
-     * @param string $user_identity_id ID of the user identity to whom you want to grant access to an entrance. You can only provide one of acs_user_id or user_identity_id. If the ACS system contains an ACS user with the same `email_address` or `phone_number` as the user identity that you specify, they are linked, and the access group membership belongs to the ACS user. If the ACS system does not have a corresponding ACS user, one is created.
-     * @return void OK
-     */
-    public function grant_access(
-        string $acs_entrance_id,
-        ?string $acs_user_id = null,
-        ?string $user_identity_id = null,
-    ): void {
-        $request_payload = [];
-
-        $request_payload["acs_entrance_id"] = $acs_entrance_id;
-        if ($acs_user_id !== null) {
-            $request_payload["acs_user_id"] = $acs_user_id;
-        }
-        if ($user_identity_id !== null) {
-            $request_payload["user_identity_id"] = $user_identity_id;
-        }
-
-        $this->client->request("POST", "/acs/entrances/grant_access", [
-            "json" => (object) $request_payload,
-        ]);
-    }
-
-    /**
      * Returns a list of all [access system entrances](https://www.seam.co/docs/low-level-apis/access-systems/retrieving-entrance-details).
      *
      * @param string $access_method_id ID of the access method for which you want to retrieve all entrances to which it grants access.

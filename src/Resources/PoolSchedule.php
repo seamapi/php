@@ -225,7 +225,7 @@ namespace Seam\Resources\PoolSchedule {
 
 namespace Seam\Resources\PoolSchedule\Errors {
     /**
-     * Indicates that the pool schedule's set point is outside the range the pool or spa now accepts, so Seam will not heat to it. Update the schedule to a set point within the device's `properties.min_heating_set_point_*` and `properties.max_heating_set_point_*` range.
+     * Indicates that the pool schedule's set point is outside the range the pool or spa now accepts, so Seam will not heat to it. Update the schedule to a set point within the device's `properties.min_heating_set_point_*` and `properties.max_heating_set_point_*` range. If a reservation automation created the schedule, change the set point in the automation instead.
      */
     final class HeatingSetPointOutOfRange extends
         \Seam\Resources\PoolSchedule\Errors

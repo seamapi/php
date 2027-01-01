@@ -326,43 +326,6 @@ class AcsUsersClient
     }
 
     /**
-     * Revokes access to all [entrances](https://www.seam.co/docs/api/acs/entrances/object) for a specified [access system user](https://www.seam.co/docs/low-level-apis/access-systems/user-management).
-     *
-     * @param string $acs_system_id ID of the access system for which you want to revoke access. You can only provide acs_system_id with user_identity_id.
-     * @param string $acs_user_id ID of the access system user for whom you want to revoke access. You can only provide acs_user_id or user_identity_id.
-     * @param string $user_identity_id ID of the user identity for whom you want to revoke access. You can only provide acs_user_id or user_identity_id.
-     * @return void OK
-     */
-    public function revoke_access_to_all_entrances(
-        ?string $acs_system_id = null,
-        ?string $acs_user_id = null,
-        ?string $user_identity_id = null,
-    ): void {
-        $request_payload = [];
-
-        if ($acs_system_id !== null) {
-            $request_payload["acs_system_id"] = $acs_system_id;
-        }
-        if ($acs_user_id !== null) {
-            $request_payload["acs_user_id"] = $acs_user_id;
-        }
-        if ($user_identity_id !== null) {
-            $request_payload["user_identity_id"] = $user_identity_id;
-        }
-        \Seam\Http\RequestParameters::requireAtLeastOne(
-            "/acs/users/revoke_access_to_all_entrances",
-            $request_payload,
-            ["acs_system_id", "acs_user_id", "user_identity_id"],
-        );
-
-        $this->client->request(
-            "POST",
-            "/acs/users/revoke_access_to_all_entrances",
-            ["json" => (object) $request_payload],
-        );
-    }
-
-    /**
      * [Suspends](https://www.seam.co/docs/low-level-apis/access-systems/user-management/suspending-and-unsuspending-users#suspend-an-acs-user) a specified [access system user](https://www.seam.co/docs/low-level-apis/access-systems/user-management). Suspending an access system user revokes their access temporarily. To restore an access system user's access, you can [unsuspend](https://www.seam.co/docs/api/acs/users/unsuspend) them.
      *
      * @param string $acs_system_id ID of the access system that you want to suspend. You can only provide acs_user_id or the combination of acs_system_id and user_identity_id.

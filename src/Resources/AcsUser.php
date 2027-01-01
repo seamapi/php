@@ -319,6 +319,10 @@ namespace Seam\Resources\AcsUser {
                     => \Seam\Resources\AcsUser\PendingMutations\UpdatingGroupMembership::from_json(
                     $json,
                 ),
+                \Seam\Resources\AcsUser\PendingMutations\MutationCode::UPDATING_ENTRANCE_MEMBERSHIP
+                    => \Seam\Resources\AcsUser\PendingMutations\UpdatingEntranceMembership::from_json(
+                    $json,
+                ),
                 \Seam\Resources\AcsUser\PendingMutations\MutationCode::DEFERRING_GROUP_MEMBERSHIP_UPDATE
                     => \Seam\Resources\AcsUser\PendingMutations\DeferringGroupMembershipUpdate::from_json(
                     $json,
@@ -1102,6 +1106,67 @@ namespace Seam\Resources\AcsUser\PendingMutations {
     }
 
     /**
+     * Seam is in the process of pushing a change to the entrances this user can open to the integrated access system.
+     */
+    final class UpdatingEntranceMembership extends
+        \Seam\Resources\AcsUser\PendingMutations
+    {
+        public static function from_json(
+            mixed $json,
+        ): UpdatingEntranceMembership|null {
+            if (!$json) {
+                return null;
+            }
+            return new self(
+                created_at: $json->created_at ?? null,
+                from: isset($json->from)
+                    ? \Seam\Resources\AcsUser\PendingMutations\UpdatingEntranceMembership\From::from_json(
+                        $json->from,
+                    )
+                    : null,
+                message: $json->message ?? null,
+                mutation_code: $json->mutation_code ?? null,
+                to: isset($json->to)
+                    ? \Seam\Resources\AcsUser\PendingMutations\UpdatingEntranceMembership\To::from_json(
+                        $json->to,
+                    )
+                    : null,
+            );
+        }
+
+        public function __construct(
+            /**
+             * Date and time at which the mutation was created.
+             */
+            string|null $created_at,
+            /**
+             * Old entrance membership.
+             */
+            public \Seam\Resources\AcsUser\PendingMutations\UpdatingEntranceMembership\From|null $from,
+            /**
+             * Detailed description of the mutation.
+             */
+            string|null $message,
+            /**
+             * Mutation code to indicate that Seam is in the process of pushing a user creation to the integrated access system.
+             *
+             * @var value-of<\Seam\Resources\AcsUser\PendingMutations\MutationCode>|string|null
+             */
+            string|null $mutation_code,
+            /**
+             * New entrance membership.
+             */
+            public \Seam\Resources\AcsUser\PendingMutations\UpdatingEntranceMembership\To|null $to,
+        ) {
+            parent::__construct(
+                created_at: $created_at,
+                message: $message,
+                mutation_code: $mutation_code,
+            );
+        }
+    }
+
+    /**
      * A scheduled access group membership change is pending for this user.
      */
     final class DeferringGroupMembershipUpdate extends
@@ -1226,6 +1291,7 @@ namespace Seam\Resources\AcsUser\PendingMutations {
         case UPDATING_ACCESS_SCHEDULE = "updating_access_schedule";
         case UPDATING_SUSPENSION_STATE = "updating_suspension_state";
         case UPDATING_GROUP_MEMBERSHIP = "updating_group_membership";
+        case UPDATING_ENTRANCE_MEMBERSHIP = "updating_entrance_membership";
         case DEFERRING_GROUP_MEMBERSHIP_UPDATE = "deferring_group_membership_update";
         case UPDATING_CREDENTIAL_ASSIGNMENT = "updating_credential_assignment";
     }
@@ -1435,6 +1501,50 @@ namespace Seam\Resources\AcsUser\PendingMutations\UpdatingGroupMembership {
              * New access group ID.
              */
             public string|null $acs_access_group_id,
+        ) {}
+    }
+}
+
+namespace Seam\Resources\AcsUser\PendingMutations\UpdatingEntranceMembership {
+    /**
+     * Old entrance membership.
+     */
+    class From
+    {
+        public static function from_json(mixed $json): From|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(acs_entrance_id: $json->acs_entrance_id ?? null);
+        }
+
+        public function __construct(
+            /**
+             * Old entrance ID.
+             */
+            public string|null $acs_entrance_id,
+        ) {}
+    }
+
+    /**
+     * New entrance membership.
+     */
+    class To
+    {
+        public static function from_json(mixed $json): To|null
+        {
+            if (!$json) {
+                return null;
+            }
+            return new self(acs_entrance_id: $json->acs_entrance_id ?? null);
+        }
+
+        public function __construct(
+            /**
+             * New entrance ID.
+             */
+            public string|null $acs_entrance_id,
         ) {}
     }
 }
