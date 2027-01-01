@@ -10,7 +10,7 @@ class Version
      * Injected from package.json when a version is cut, by the version
      * lifecycle script in package.json. Do not edit by hand.
      */
-    public const VERSION = "4.55.1";
+    public const VERSION = "4.56.0";
 
     public static function get(): string
     {
